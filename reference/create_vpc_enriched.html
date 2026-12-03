@@ -5,9 +5,7 @@ raw_to_processed no longer creates. Instead,
 raw_to_processed writes a per-file VPC to metadata/ that
 already contains densities, statistics and the overview asset. Merge these
 into a collection VPC with merge_vpcs:
-vpc_files &amp;lt;- list.files(&quot;processed/metadata&quot;, pattern = &quot;[.]vpc$&quot;,
-                        full.names = TRUE, recursive = TRUE)
-merge_vpcs(vpc_files, out_file = &quot;processed/collection.vpc&quot;)
+merge_vpcs(&quot;processed/metadata&quot;, out_file = &quot;processed/collection.vpc&quot;)
 
 The function still works with JSON summaries created by
 get_summary and user-supplied outlines."><meta property="og:description" content="create_vpc_enriched() is deprecated. It expects metadata/&amp;lt;id&amp;gt;.json
@@ -16,9 +14,7 @@ raw_to_processed no longer creates. Instead,
 raw_to_processed writes a per-file VPC to metadata/ that
 already contains densities, statistics and the overview asset. Merge these
 into a collection VPC with merge_vpcs:
-vpc_files &amp;lt;- list.files(&quot;processed/metadata&quot;, pattern = &quot;[.]vpc$&quot;,
-                        full.names = TRUE, recursive = TRUE)
-merge_vpcs(vpc_files, out_file = &quot;processed/collection.vpc&quot;)
+merge_vpcs(&quot;processed/metadata&quot;, out_file = &quot;processed/collection.vpc&quot;)
 
 The function still works with JSON summaries created by
 get_summary and user-supplied outlines."><meta property="og:image" content="https://wiesehahn.github.io/managelidar/logo.png"></head><body>
@@ -66,9 +62,7 @@ summaries and <code>outlines/&lt;id&gt;.geojson</code> files, which
 <code><a href="raw_to_processed.html">raw_to_processed</a></code> writes a per-file VPC to <code>metadata/</code> that
 already contains densities, statistics and the overview asset. Merge these
 into a collection VPC with <code><a href="merge_vpcs.html">merge_vpcs</a></code>:</p>
-<p></p><div class="sourceCode r"><pre><code><span><span class="va">vpc_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"processed/metadata"</span>, pattern <span class="op">=</span> <span class="st">"[.]vpc$"</span>,</span>
-<span>                        full.names <span class="op">=</span> <span class="cn">TRUE</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/merge_vpcs.html">merge_vpcs</a></span><span class="op">(</span><span class="va">vpc_files</span>, out_file <span class="op">=</span> <span class="st">"processed/collection.vpc"</span><span class="op">)</span></span></code></pre><p></p></div>
+<p></p><div class="sourceCode r"><pre><code><span><span class="fu"><a href="../reference/merge_vpcs.html">merge_vpcs</a></span><span class="op">(</span><span class="st">"processed/metadata"</span>, out_file <span class="op">=</span> <span class="st">"processed/collection.vpc"</span><span class="op">)</span></span></code></pre><p></p></div>
 <p>The function still works with JSON summaries created by
 <code><a href="get_summary.html">get_summary</a></code> and user-supplied outlines.</p>
     </div>
@@ -159,12 +153,10 @@ on the bounding box area reported in the summary.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>GDAL Error 1: 3dm_32_548_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>GDAL Error 1: Zero positional arguments expected</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-01.json</span>
-<span class="r-in"><span><span class="va">vpc_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out_dir</span>, <span class="st">"metadata"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  pattern <span class="op">=</span> <span class="st">"[.]vpc$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="merge_vpcs.html">merge_vpcs</a></span><span class="op">(</span><span class="va">vpc_files</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in merge_vpcs(vpc_files):</span> No VPC files provided.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Processing log written to: /tmp/Rtmpkj1j7P/logfiles/processing_log_2026-12-03_14-53-37.json</span>
+<span class="r-in"><span><span class="fu"><a href="merge_vpcs.html">merge_vpcs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">out_dir</span>, <span class="st">"metadata"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in FUN(X[[i]], ...):</span> No VPC files found in directory:</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">/tmp/Rtmpkj1j7P/processed_253f67541dbe/metadata</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

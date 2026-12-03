@@ -9,6 +9,7 @@ classifications other than class `0` (unclassified).
 is_classified(
   path,
   sample_based = TRUE,
+  from_vpc = TRUE,
   full.names = FALSE,
   add_classes = FALSE
 )
@@ -25,6 +26,11 @@ is_classified(
 
   Logical. If `TRUE` (default), reads only a spatial subsample of each
   file.
+
+- from_vpc:
+
+  Logical. If `TRUE` (default), use the class counts stored in input
+  VPCs where available, instead of reading the points.
 
 - full.names:
 
@@ -72,6 +78,12 @@ LASfile is classified this is usually sufficient, but to get class
 abundances consider using
 [`get_summary`](https://wiesehahn.github.io/managelidar/reference/get_summary.md).
 
+VPCs written by
+[`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
+contain the point counts per class of the entire file (`pc:statistics`).
+If `path` contains such VPCs, these counts are used and the files are
+not read (see `from_vpc`).
+
 ## See also
 
 [`get_summary`](https://wiesehahn.github.io/managelidar/reference/get_summary.md)
@@ -80,7 +92,7 @@ abundances consider using
 
 ``` r
 folder <- system.file("extdata", package = "managelidar")
-las_files <- list.files(folder, full.names = TRUE, pattern = "*20240327.laz")
+las_files <- fs::dir_ls(folder, glob = "*20240327.laz")
 
 las_files |> is_classified(add_classes = TRUE)
 #>                                file classified classes

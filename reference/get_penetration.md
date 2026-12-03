@@ -81,7 +81,7 @@ values should be interpreted as indicative rather than exact.
 
 ``` r
 folder <- system.file("extdata", package = "managelidar")
-las_files <- list.files(folder, full.names = TRUE, pattern = "*20240327.laz")
+las_files <- fs::dir_ls(folder, glob = "*20240327.laz")
 
 las_files |> get_penetration()
 #>                            filename single    two three  four  five   six

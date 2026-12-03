@@ -49,20 +49,22 @@ VPC can be written to a file.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">merge_vpcs</span><span class="op">(</span><span class="va">vpc_files</span>, out_file <span class="op">=</span> <span class="cn">NULL</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">merge_vpcs</span><span class="op">(</span><span class="va">path</span>, out_file <span class="op">=</span> <span class="cn">NULL</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-vpc-files">vpc_files<a class="anchor" aria-label="anchor" href="#arg-vpc-files"></a></dt>
-<dd><p>Character. Paths to one or more <code>.vpc</code> files.</p></dd>
+<dl><dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
+<dd><p>Character vector of <code>.vpc</code> files and/or directories containing
+<code>.vpc</code> files (non-recursive), or a list that may also contain VPC objects
+already loaded in R.</p></dd>
 
 
 <dt id="arg-out-file">out_file<a class="anchor" aria-label="anchor" href="#arg-out-file"></a></dt>
-<dd><p>Optional. Path to write the merged <code>.vpc</code> file. If <code>NULL</code>,
-a temporary file is created.</p></dd>
+<dd><p>Optional. Path to write the merged <code>.vpc</code> file. If <code>NULL</code>
+(default), nothing is written.</p></dd>
 
 
 <dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
@@ -71,23 +73,36 @@ a temporary file is created.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list representing the merged VPC (STAC FeatureCollection).
-Invisibly returns the merged VPC. If <code>out_file</code> is provided, the file
-is written as a valid <code>.vpc</code> JSON.</p>
+    <p>Invisibly, a list representing the merged VPC (STAC
+FeatureCollection). If <code>out_file</code> is provided, the merged VPC is also
+written there as <code>.vpc</code> JSON.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Unlike other functions of the package, <code>merge_vpcs()</code> only works on existing
+VPCs: directories are searched for <code>.vpc</code> files (not LAS/LAZ/COPC files), and
+the features are kept as they are, so additional metadata (e.g. written by
+<code><a href="raw_to_processed.html">raw_to_processed()</a></code>) is preserved.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">folder</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, package <span class="op">=</span> <span class="st">"managelidar"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">las_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">folder</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span>, pattern <span class="op">=</span> <span class="st">"[.]laz$"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">las_files</span> <span class="op">&lt;-</span> <span class="fu">fs</span><span class="fu">::</span><span class="fu"><a href="https://fs.r-lib.org/reference/dir_ls.html" class="external-link">dir_ls</a></span><span class="op">(</span><span class="va">folder</span>, glob <span class="op">=</span> <span class="st">"*.laz"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># create two separate VPC files to merge</span></span></span>
-<span class="r-in"><span><span class="va">vpc_file1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".vpc"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">vpc_file2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".vpc"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">vpc_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">vpc_dir</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">vpc_file1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">vpc_dir</span>, <span class="st">"a.vpc"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">vpc_file2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">vpc_dir</span>, <span class="st">"b.vpc"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu">lasR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lasR/man/exec.html" class="external-link">exec</a></span><span class="op">(</span><span class="fu">lasR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lasR/man/write_vpc.html" class="external-link">write_vpc</a></span><span class="op">(</span><span class="va">vpc_file1</span>, absolute_path <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, on <span class="op">=</span> <span class="va">las_files</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu">lasR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lasR/man/exec.html" class="external-link">exec</a></span><span class="op">(</span><span class="fu">lasR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lasR/man/write_vpc.html" class="external-link">write_vpc</a></span><span class="op">(</span><span class="va">vpc_file2</span>, absolute_path <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, on <span class="op">=</span> <span class="va">las_files</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># merge files ...</span></span></span>
 <span class="r-in"><span><span class="va">merged</span> <span class="op">&lt;-</span> <span class="fu">merge_vpcs</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vpc_file1</span>, <span class="va">vpc_file2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># ... or all VPCs in a directory</span></span></span>
+<span class="r-in"><span><span class="va">merged</span> <span class="op">&lt;-</span> <span class="fu">merge_vpcs</span><span class="op">(</span><span class="va">vpc_dir</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -63,7 +63,7 @@ for details.
 
 ``` r
 folder <- system.file("extdata", package = "managelidar")
-las_files <- list.files(folder, full.names = TRUE, pattern = "*20240327.laz")
+las_files <- fs::dir_ls(folder, glob = "*20240327.laz")
 las_files |> write_gpkg()
-#> Wrote Geopackage: /tmp/RtmpVGgDOT/file2a4c67a6b773.gpkg
+#> Wrote Geopackage: /tmp/Rtmpkj1j7P/file253f3cbdde6.gpkg
 ```

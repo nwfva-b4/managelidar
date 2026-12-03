@@ -114,7 +114,7 @@ are the lower-left corner of the containing standard 1000x1000m tile
 
 ``` r
 folder <- system.file("extdata", package = "managelidar")
-las_files <- list.files(folder, full.names = TRUE, pattern = "*20240327.laz")
+las_files <- fs::dir_ls(folder, glob = "*20240327.laz")
 
 las_files |> check_names()
 #>                             name_is                   name_should correct

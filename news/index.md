@@ -1,5 +1,20 @@
 # Changelog
 
+## managelidar (development version)
+
+- [`merge_vpcs()`](https://wiesehahn.github.io/managelidar/reference/merge_vpcs.md)
+  accepts directories (all `.vpc` files in it are merged) and VPC
+  objects. Its first argument is renamed from `vpc_files` to `path`.
+- Merging VPCs with different feature columns (e.g. enriched and plain
+  VPCs) no longer fails in functions that take multiple VPCs as input.
+- [`is_classified()`](https://wiesehahn.github.io/managelidar/reference/is_classified.md)
+  uses the class counts in VPCs written by
+  [`raw_to_processed()`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
+  instead of reading the points (`from_vpc = TRUE`).
+- [`stac_add_items()`](https://wiesehahn.github.io/managelidar/reference/stac_add_items.md)
+  writes collection summaries (ranges of `pc:count`, `pc:density`,
+  `pc:pulse_density`) computed over all items.
+
 ## managelidar 0.2.0
 
 ### raw_to_processed()

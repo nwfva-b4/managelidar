@@ -251,7 +251,7 @@ raw_to_processed(path = folder, out_dir = out_dir)
 #> Warning: GDAL Error 1: 3dm_32_548_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-15.json
+#> Processing log written to: /tmp/Rtmpkj1j7P/logfiles/processing_log_2026-12-03_14-53-53.json
 
 # NWFVA naming convention
 out_dir_nwfva <- tempfile("processed_nwfva_")
@@ -271,6 +271,6 @@ raw_to_processed(
 #> Warning: GDAL Error 1: ni_als_2024_solling_sgb4_punktwolke_548000_5725000.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-17.json
+#> Processing log written to: /tmp/Rtmpkj1j7P/logfiles/processing_log_2026-12-03_14-53-55.json
 # }
 ```

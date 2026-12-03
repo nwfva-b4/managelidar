@@ -398,7 +398,7 @@ raw_to_processed(folder, out_dir = out_dir, region = "ni")
 #> Warning: GDAL Error 1: 3dm_32_548_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-04.json
+#> Processing log written to: /tmp/Rtmpkj1j7P/logfiles/processing_log_2026-12-03_14-53-40.json
 list.files(file.path(out_dir, "metadata"), pattern = "[.]vpc$", full.names = TRUE) |>
   merge_vpcs() |>
   filter_attribute(`pc:density` >= 0.01)

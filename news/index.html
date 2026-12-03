@@ -37,6 +37,16 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="managelidar-development-version">managelidar (development version)<a class="anchor" aria-label="anchor" href="#managelidar-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/merge_vpcs.html">merge_vpcs()</a></code> accepts directories (all <code>.vpc</code> files in it are merged) and VPC objects. Its first argument is renamed from <code>vpc_files</code> to <code>path</code>.</li>
+<li>Merging VPCs with different feature columns (e.g. enriched and plain VPCs) no longer fails in functions that take multiple VPCs as input.</li>
+<li>
+<code><a href="../reference/is_classified.html">is_classified()</a></code> uses the class counts in VPCs written by <code><a href="../reference/raw_to_processed.html">raw_to_processed()</a></code> instead of reading the points (<code>from_vpc = TRUE</code>).</li>
+<li>
+<code><a href="../reference/stac_add_items.html">stac_add_items()</a></code> writes collection summaries (ranges of <code>pc:count</code>, <code>pc:density</code>, <code>pc:pulse_density</code>) computed over all items.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="managelidar-020">managelidar 0.2.0<a class="anchor" aria-label="anchor" href="#managelidar-020"></a></h2>
 <div class="section level3">
 <h3 id="raw_to_processed-0-2-0">raw_to_processed()<a class="anchor" aria-label="anchor" href="#raw_to_processed-0-2-0"></a></h3>

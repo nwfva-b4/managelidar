@@ -10,9 +10,7 @@ statistics and the overview asset. Merge these into a collection VPC
 with
 [`merge_vpcs`](https://wiesehahn.github.io/managelidar/reference/merge_vpcs.md):
 
-    vpc_files <- list.files("processed/metadata", pattern = "[.]vpc$",
-                            full.names = TRUE, recursive = TRUE)
-    merge_vpcs(vpc_files, out_file = "processed/collection.vpc")
+    merge_vpcs("processed/metadata", out_file = "processed/collection.vpc")
 
 The function still works with JSON summaries created by
 [`get_summary`](https://wiesehahn.github.io/managelidar/reference/get_summary.md)
@@ -112,11 +110,9 @@ raw_to_processed(folder, out_dir = out_dir, region = "ni")
 #> Warning: GDAL Error 1: 3dm_32_548_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-01.json
-vpc_files <- list.files(file.path(out_dir, "metadata"),
-  pattern = "[.]vpc$", full.names = TRUE
-)
-merge_vpcs(vpc_files)
-#> Error in merge_vpcs(vpc_files): No VPC files provided.
+#> Processing log written to: /tmp/Rtmpkj1j7P/logfiles/processing_log_2026-12-03_14-53-37.json
+merge_vpcs(file.path(out_dir, "metadata"))
+#> Error in FUN(X[[i]], ...): No VPC files found in directory:
+#> /tmp/Rtmpkj1j7P/processed_253f67541dbe/metadata
 # }
 ```
