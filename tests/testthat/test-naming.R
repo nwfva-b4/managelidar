@@ -73,3 +73,14 @@ test_that("reference_year() assigns November/December to the following year", {
   # also works on POSIXct, as used for the median GPS time in raw_to_processed()
   expect_equal(reference_year(as.POSIXct("2024-11-20 10:00:00", tz = "UTC")), 2025)
 })
+
+test_that("utm_zone() reads the zone from the CRS, incl. zone-prefixed eastings", {
+  expect_equal(utm_zone(25832), list(zone = 32L, x_prefix = 0))
+  expect_equal(utm_zone(25833), list(zone = 33L, x_prefix = 0))
+  expect_equal(utm_zone(32632), list(zone = 32L, x_prefix = 0))
+  # regression: zone was computed as epsg %% 100, giving 47 for EPSG:4647
+  expect_equal(utm_zone(4647), list(zone = 32L, x_prefix = 32e6))
+  expect_equal(utm_zone(5650), list(zone = 33L, x_prefix = 33e6))
+  # Gauss-Krueger is not supported by the naming standards
+  expect_error(utm_zone(31467), "UTM")
+})

@@ -29,9 +29,10 @@ resolve_naming_components <- function(vpc, region = NULL, from_csv = NULL, epsg 
   # Fall back to epsg parameter if CRS is missing or invalid
   effective_crs <- if (is_valid_crs(crs_data$crs[1])) crs_data$crs[1] else epsg
 
-  # Calculate zone from EPSG (last 2 digits)
-  # Assumes UTM zones like EPSG:25832 -> zone 32
-  zone <- effective_crs %% 100
+  # UTM zone, and the easting prefix of CRS with zone number in the easting
+  # (e.g. EPSG:4647, x = 32547000 for 547 km), which is not part of filenames
+  utm <- utm_zone(effective_crs)
+  zone <- utm$zone
 
   # ------------------------------------------------------------------
   # Get spatial extent
@@ -43,9 +44,9 @@ resolve_naming_components <- function(vpc, region = NULL, from_csv = NULL, epsg 
   # ------------------------------------------------------------------
   max_error <- 10 # meters tolerance for snapping
 
-  minx <- floor((ext$xmin + max_error) / 1000)
+  minx <- floor((ext$xmin - utm$x_prefix + max_error) / 1000)
   miny <- floor((ext$ymin + max_error) / 1000)
-  maxx <- ceiling((ext$xmax - max_error) / 1000)
+  maxx <- ceiling((ext$xmax - utm$x_prefix - max_error) / 1000)
   maxy <- ceiling((ext$ymax - max_error) / 1000)
 
   tilesize_x <- maxx - minx
@@ -269,4 +270,39 @@ prune_empty_dirs <- function(path, stop_at) {
     path <- fs::path_dir(path)
   }
   invisible(NULL)
+}
+
+
+#' Get the UTM zone of a CRS
+#'
+#' Reads the zone from the CRS name (e.g. "ETRS89 / UTM zone 32N"), so it
+#' works for all UTM variants, including those with the zone number prefixed
+#' to the easting (e.g. EPSG:4647, "UTM zone 32N (zE-N)", false easting
+#' 32 500 000 m).
+#'
+#' @param epsg Integer. EPSG code.
+#'
+#' @return A list with `zone` (integer) and `x_prefix` (numeric, the zone
+#'   prefix in metres to subtract from eastings, `0` for regular UTM).
+#'   Aborts for non-UTM CRS, since the naming standards require UTM.
+#' @keywords internal
+utm_zone <- function(epsg) {
+  crs <- sf::st_crs(epsg)
+  zone <- regmatches(crs$Name, regexec("UTM zone (\\d+)", crs$Name))[[1]][2]
+
+  if (is.na(zone)) {
+    cli::cli_abort(c(
+      "Filenames require a UTM coordinate reference system.",
+      "x" = "EPSG:{epsg} ({crs$Name}) is not a UTM CRS."
+    ))
+  }
+  zone <- as.integer(zone)
+
+  # false easting of 500 000 m (regular, "+proj=utm" without "+x_0") or
+  # zone * 1e6 + 500 000 m (zE-N, "+proj=tmerc +x_0=32500000")
+  x0 <- regmatches(crs$proj4string, regexec("\\+x_0=([0-9.]+)", crs$proj4string))[[1]][2]
+  false_easting <- if (is.na(x0)) 500000 else as.numeric(x0)
+  x_prefix <- if (false_easting > 1e6) zone * 1e6 else 0
+
+  list(zone = zone, x_prefix = x_prefix)
 }
