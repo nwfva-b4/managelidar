@@ -1245,3 +1245,42 @@ write_items <- function(built) {
 
   written_ids
 }
+
+#' Compute collection summaries from the combined VPC
+#'
+#' Following the STAC best practices, numeric item properties are summarized
+#' as ranges (`minimum`, `maximum`) and categorical ones as sets of values.
+#' Summaries for `proj:epsg`, `pc:type`, `pc:count`, `pc:density` and
+#' `pc:pulse_density` are (re)computed from all items; other existing
+#' summaries are kept. Ranges for properties no item has are removed.
+#'
+#' @param summaries Existing collection summaries (list or `NULL`).
+#' @param vpc Combined VPC of all items (see [update_vpc_asset()]).
+#' @param crs Fallback EPSG code if no item has `proj:epsg`.
+#' @return Updated summaries list.
+#' @keywords internal
+update_collection_summaries <- function(summaries, vpc, crs) {
+  if (is.null(summaries)) summaries <- list()
+  # features are a list of features (built in memory) or a data.frame (read from JSON)
+  props <- if (is.data.frame(vpc$features)) {
+    vpc$features$properties
+  } else {
+    lapply(vpc$features, function(f) f$properties)
+  }
+
+  values <- function(name) {
+    v <- unlist(lapply(props, function(p) p[[name]]))
+    v[!is.na(v)]
+  }
+
+  epsg <- sort(unique(values("proj:epsg")))
+  summaries$`proj:epsg` <- as.list(if (length(epsg) > 0) epsg else crs)
+  summaries$`pc:type` <- list("lidar")
+
+  for (name in c("pc:count", "pc:density", "pc:pulse_density")) {
+    v <- values(name)
+    summaries[[name]] <- if (length(v) > 0) list(minimum = min(v), maximum = max(v)) else NULL
+  }
+
+  summaries
+}

@@ -6,6 +6,8 @@
   no longer fails in functions that take multiple VPCs as input.
 * `is_classified()` uses the class counts in VPCs written by
   `raw_to_processed()` instead of reading the points (`from_vpc = TRUE`).
+* `stac_add_items()` writes collection summaries (ranges of `pc:count`,
+  `pc:density`, `pc:pulse_density`) computed over all items.
 
 # managelidar 0.2.0
 

@@ -669,13 +669,6 @@ stac_add_items <- function(collection, path, overwrite_items = FALSE, footprints
       )
     }
 
-    # Ensure CRS / point cloud type summaries are present
-    summaries <- collection_obj$summaries
-    if (is.null(summaries)) summaries <- list()
-    summaries$`proj:epsg` <- list(crs)
-    summaries$`pc:type` <- list("lidar")
-    collection_obj$summaries <- summaries
-
     # These summary fields belong to the pointcloud/projection extensions;
     # make sure both are declared on the collection
     collection_obj$stac_extensions <- union(
@@ -685,6 +678,10 @@ stac_add_items <- function(collection, path, overwrite_items = FALSE, footprints
 
     vpc_result <- update_vpc_asset(collection_obj, collection_dir, items_dir, changed_ids = written_ids)
     collection_obj <- vpc_result$collection_obj
+
+    # summaries over all items of the collection (combined VPC), so they stay
+    # correct across several stac_add_items() calls
+    collection_obj$summaries <- update_collection_summaries(collection_obj$summaries, vpc_result$vpc, crs)
 
     if (footprints) {
       collection_obj <- update_footprints_asset(collection_obj, collection_dir, vpc_result$vpc, crs = crs)

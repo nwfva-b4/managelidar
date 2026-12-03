@@ -194,3 +194,39 @@ test_that("stac_browse() validates tool before starting a server and can be stop
   expect_false(server$isRunning())
   expect_length(httpuv::listServers(), n_before)
 })
+
+test_that("stac_add_items() summarizes item properties over all batches", {
+  out_dir <- tempfile("stac_summaries_")
+  dir.create(out_dir)
+  suppressMessages(suppressWarnings(raw_to_processed(
+    sample_las_files()[1:2],
+    out_dir = out_dir, log_dir = out_dir, region = "ni",
+    classify_noise = FALSE, classify_ground = FALSE,
+    verbose = FALSE, workers = 1
+  )))
+  vpcs <- fs::dir_ls(file.path(out_dir, "metadata"), glob = "*.vpc")
+  counts <- vapply(vpcs, function(v) read_stac(v)$features$properties[[1]]$`pc:count`, numeric(1))
+
+  col <- suppressMessages(
+    tempfile("stac-") |> stac_create_catalog(id = "c") |> stac_add_collection(id = "x")
+  )
+  suppressMessages(stac_add_items(col, vpcs[1]))
+  suppressMessages(stac_add_items(col, vpcs[2]))
+
+  s <- read_stac(col)$summaries
+  expect_equal(s$`pc:count`$minimum, min(counts))
+  expect_equal(s$`pc:count`$maximum, max(counts))
+  expect_true(all(c("minimum", "maximum") %in% names(s$`pc:density`)))
+  expect_equal(unlist(s$`proj:epsg`), 25832)
+  # categorical summaries are arrays
+  expect_true(grepl('"proj:epsg": [', paste(readLines(col, warn = FALSE), collapse = ""), fixed = TRUE))
+
+  # raw files carry no density -> no density range
+  col_raw <- suppressMessages(
+    tempfile("stac-") |> stac_create_catalog(id = "c") |> stac_add_collection(id = "x")
+  )
+  suppressMessages(stac_add_items(col_raw, sample_las_files()[1:2]))
+  s_raw <- read_stac(col_raw)$summaries
+  expect_null(s_raw$`pc:density`)
+  expect_false(is.null(s_raw$`pc:count`))
+})
