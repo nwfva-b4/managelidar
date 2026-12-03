@@ -1,5 +1,53 @@
 # Changelog
 
+## managelidar 0.2.0
+
+### raw_to_processed()
+
+- Requires lasR \>= 0.22.0; density and pulse density come from
+  [`lasR::summarise()`](https://rdrr.io/pkg/lasR/man/summarise.html),
+  summary JSONs keep decimals.
+- VPCs follow the STAC pointcloud extension (`pc:density`,
+  `pc:statistics` with `average`/`stddev`) and contain the corrected
+  acquisition date (median GPS time).
+- Filenames use the reference year (Nov/Dec → following year)
+  consistently.
+- UTM zone is derived from the CRS (also zone-prefixed eastings, e.g.
+  EPSG:4647); region detection uses bundled state boundaries (offline).
+- Ground classification no longer overwrites `UserData`.
+- lasR uses half of the cores per file when processing sequentially.
+
+### Deprecations
+
+- [`create_vpc_enriched()`](https://wiesehahn.github.io/managelidar/reference/create_vpc_enriched.md)
+  is deprecated; use
+  [`merge_vpcs()`](https://wiesehahn.github.io/managelidar/reference/merge_vpcs.md)
+  on the VPCs written by
+  [`raw_to_processed()`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md).
+
+### Other fixes
+
+- [`get_temporal_extent()`](https://wiesehahn.github.io/managelidar/reference/get_temporal_extent.md):
+  CSV dates are matched with a 10 m tile tolerance and no files are
+  dropped.
+- [`filter_temporal()`](https://wiesehahn.github.io/managelidar/reference/filter_temporal.md)/[`is_multitemporal()`](https://wiesehahn.github.io/managelidar/reference/is_multitemporal.md)
+  warn about dates caused by wrong GPS time encoding (2011-09-14 to
+  2011-09-21).
+- [`set_names()`](https://wiesehahn.github.io/managelidar/reference/set_names.md)
+  refuses duplicate or existing target names.
+- [`is_classified()`](https://wiesehahn.github.io/managelidar/reference/is_classified.md)
+  handles empty sample circles; COPC sample-based
+  [`get_summary()`](https://wiesehahn.github.io/managelidar/reference/get_summary.md)
+  returns `NA` density.
+- Relative hrefs in VPC files are resolved; processing logs with
+  differing columns can be combined.
+- [`write_gpkg()`](https://wiesehahn.github.io/managelidar/reference/write_gpkg.md)
+  keeps files whose metrics fail (with `NA` metrics).
+- New
+  [`stac_browse_stop()`](https://wiesehahn.github.io/managelidar/reference/stac_browse_stop.md)
+  stops the local server started by
+  [`stac_browse()`](https://wiesehahn.github.io/managelidar/reference/stac_browse.md).
+
 ## managelidar 0.1.8
 
 ### NWFVA naming convention

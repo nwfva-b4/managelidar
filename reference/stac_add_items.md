@@ -54,21 +54,21 @@ existing one instead.
 ``` r
 cat <- tempfile("stac-managelidar-") |>
   stac_create_catalog(id = "lidar_ni") 
-#> ✔ Created catalog lidar_ni at /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/catalog.json
+#> ✔ Created catalog lidar_ni at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/catalog.json
 col <- cat |>
   stac_add_collection(id = "lidar_ni_2023", title = "Lidar Solling 2023") |>
   stac_add_collection(id = "2023_q3", title = "Q3 2023 Data")
-#> ✔ Created collection lidar_ni_2023 at /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/collections/lidar_ni_2023/collection.json
-#> ✔ Updated parent lidar_ni at /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/catalog.json
-#> ✔ Created collection 2023_q3 at /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/collections/lidar_ni_2023/2023_q3/collection.json
-#> ✔ Updated parent lidar_ni_2023 at /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/collections/lidar_ni_2023/collection.json
+#> ✔ Created collection lidar_ni_2023 at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/collections/lidar_ni_2023/collection.json
+#> ✔ Updated parent lidar_ni at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/catalog.json
+#> ✔ Created collection 2023_q3 at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/collections/lidar_ni_2023/2023_q3/collection.json
+#> ✔ Updated parent lidar_ni_2023 at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/collections/lidar_ni_2023/collection.json
 
 folder <- fs::path_package("extdata", package = "managelidar")
 las_files <- list.files(folder, full.names = TRUE, pattern = "*.laz")
 items <- col |>
   stac_add_items(path = las_files)
-#> Wrote Geopackage: /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/collections/lidar_ni_2023/2023_q3/assets/footprints.gpkg
-#> ✔ Created or updated 5 items in /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/collections/lidar_ni_2023/2023_q3/items
-#> ✔ Updated collection 2023_q3 at /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/collections/lidar_ni_2023/2023_q3/collection.json
-#> ✔ Updated extent of ancestor collection lidar_ni_2023 at /tmp/RtmpTzM2Iw/stac-managelidar-28ad5fe6c0a6/collections/lidar_ni_2023/collection.json
+#> Wrote Geopackage: /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/collections/lidar_ni_2023/2023_q3/assets/footprints.gpkg
+#> ✔ Created or updated 5 items in /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/collections/lidar_ni_2023/2023_q3/items
+#> ✔ Updated collection 2023_q3 at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/collections/lidar_ni_2023/2023_q3/collection.json
+#> ✔ Updated extent of ancestor collection lidar_ni_2023 at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2f0c5cb/collections/lidar_ni_2023/collection.json
 ```

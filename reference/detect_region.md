@@ -1,9 +1,10 @@
 # Auto-detect region (German federal state) from tile centroids
 
-Downloads (and caches for the session via
-`options(managelidar.states_sf=)`) German federal state boundaries, then
-intersects each tile's centroid against them to find its two-letter
-state code.
+Intersects each tile's centroid with German federal state boundaries
+shipped with the package (`inst/extdata/de_states.gpkg`, derived from
+VG2500, © BKG (2026) dl-de/by-2-0, see `inst/extdata/de_states.txt`) to
+find its two-letter state code. Works offline; boundaries include
+coastal waters.
 
 ## Usage
 

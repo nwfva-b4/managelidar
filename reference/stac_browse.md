@@ -9,7 +9,7 @@ Uses either [STAC Map](https://github.com/developmentseed/stac-map) or
 ## Usage
 
 ``` r
-stac_browse(catalog, tool = "stac-browser")
+stac_browse(catalog, tool = c("stac-browser", "stac-map"))
 ```
 
 ## Arguments
@@ -24,18 +24,31 @@ stac_browse(catalog, tool = "stac-browser")
 
 ## Value
 
-Nothing (called for its side effect of opening a browser).
+The httpuv server object, invisibly (called for its side effect of
+opening a browser).
+
+## Details
+
+The catalog is served by a local web server, which keeps running in the
+background of the R session. Stop it with
+[`stac_browse_stop()`](https://wiesehahn.github.io/managelidar/reference/stac_browse_stop.md)
+(or by restarting R).
+
+## See also
+
+[`stac_browse_stop()`](https://wiesehahn.github.io/managelidar/reference/stac_browse_stop.md)
 
 ## Examples
 
 ``` r
-cat <- tempfile("stac-managelidar-") |>
-  stac_create_catalog(id = "lidar_ni") 
-#> ✔ Created catalog lidar_ni at /tmp/RtmpTzM2Iw/stac-managelidar-28ad783cf682/catalog.json
-col <- cat |>
-  stac_add_collection(id = "lidar_ni", title = "Lidar Solling")
-#> ✔ Created collection lidar_ni at /tmp/RtmpTzM2Iw/stac-managelidar-28ad783cf682/collections/lidar_ni/collection.json
-#> ✔ Updated parent lidar_ni at /tmp/RtmpTzM2Iw/stac-managelidar-28ad783cf682/catalog.json
-cat |> stac_browse()
-#> ✔ Opening catalog in your browser...
+if (interactive()) {
+  cat <- tempfile("stac-managelidar-") |>
+    stac_create_catalog(id = "lidar_ni")
+  col <- cat |>
+    stac_add_collection(id = "lidar_ni", title = "Lidar Solling")
+  cat |> stac_browse()
+
+  # stop the local server when done
+  stac_browse_stop()
+}
 ```

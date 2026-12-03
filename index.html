@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">managelidar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,11 +114,9 @@
 <span>  out_dir <span class="op">=</span> <span class="st">"processed/"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Create enriched VPC with STAC-compliant metadata</span></span>
-<span><span class="fu"><a href="reference/create_vpc_enriched.html">create_vpc_enriched</a></span><span class="op">(</span></span>
-<span>  path <span class="op">=</span> <span class="st">"processed/pointcloud"</span>,</span>
-<span>  out_file <span class="op">=</span> <span class="st">"processed/collection.vpc"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Combine the per-file VPCs (with STAC-compliant metadata) into one collection VPC</span></span>
+<span><span class="va">vpc_files</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"processed/metadata"</span>, pattern <span class="op">=</span> <span class="st">"[.]vpc$"</span>, full.names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/merge_vpcs.html">merge_vpcs</a></span><span class="op">(</span><span class="va">vpc_files</span>, out_file <span class="op">=</span> <span class="st">"processed/collection.vpc"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="id_3-quality-control">3. Quality Control<a class="anchor" aria-label="anchor" href="#id_3-quality-control"></a>

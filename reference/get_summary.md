@@ -8,7 +8,7 @@ including:
 - Intensity metrics (`i_min`, `i_mean`, `i_median`, `i_max`, `i_p5`,
   `i_p95`, `i_sd`)
 
-- Elevation metrics (`z_min`, `z_median`, `z_max`)
+- Elevation metrics (`z_min`, `z_mean`, `z_median`, `z_max`)
 
 - Histograms (`i_histogram`, `z_histogram`) if `iwbin` and `zwbin` are
   greater than 0
@@ -17,6 +17,9 @@ including:
   `nsynthetic`, `npoints_per_return`, `npoints_per_class`)
 
 - Coordinate system (`epsg`)
+
+- Coverage area and point/pulse density (`area`, `density`,
+  `pulse_density`)
 
 ## Usage
 
@@ -29,7 +32,7 @@ get_summary(
   zwbin = 10,
   iwbin = 100,
   metrics = c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max",
-    "i_p5", "i_p95", "i_sd", "z_min", "z_median", "z_max")
+    "i_p5", "i_p95", "i_sd", "z_min", "z_mean", "z_median", "z_max")
 )
 ```
 
@@ -68,7 +71,7 @@ get_summary(
 - metrics:
 
   Character vector of metrics to compute. Defaults to:
-  `c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max", "i_p5", "i_p95", "i_sd", "z_min", "z_median", "z_max")`.
+  `c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max", "i_p5", "i_p95", "i_sd", "z_min", "z_mean", "z_median", "z_max")`.
 
 ## Value
 
@@ -110,6 +113,21 @@ Each element is a list containing:
 - epsg:
 
   EPSG code of the LASfile CRS
+
+- area:
+
+  Area of the processed bounding box (units of CRS^2). With
+  `sample_based = TRUE` on non-COPC files this is the area of the
+  sampled circle.
+
+- density:
+
+  Point density (`npoints / area`). `NA` for COPC files with
+  `sample_based = TRUE`, since only a subsample of points is read.
+
+- pulse_density:
+
+  Pulse density (first returns / `area`)
 
 - metrics:
 
@@ -290,11 +308,20 @@ las_files |> get_summary()
 #> $`3dm_32_547_5724_1_ni_20240327.laz`$epsg
 #> [1] 25832
 #> 
+#> $`3dm_32_547_5724_1_ni_20240327.laz`$area
+#> [1] 309656.1
+#> 
+#> $`3dm_32_547_5724_1_ni_20240327.laz`$density
+#> [1] 0.009475027
+#> 
+#> $`3dm_32_547_5724_1_ni_20240327.laz`$pulse_density
+#> [1] 0.008409329
+#> 
 #> $`3dm_32_547_5724_1_ni_20240327.laz`$metrics
 #>   i_max   i_mean i_median i_min    i_p5 i_p95     i_sd     t_max  t_median
 #> 1  1852 1446.907     1495   105 1012.35  1700 251.2352 395563360 395563168
-#>       t_min   z_max z_median   z_min
-#> 1 395562976 316.283 269.6005 222.866
+#>       t_min   z_max   z_mean z_median   z_min
+#> 1 395562976 316.283 272.8856 269.6005 222.866
 #> 
 #> 
 #> $`3dm_32_547_5725_1_ni_20240327.laz`
@@ -450,11 +477,20 @@ las_files |> get_summary()
 #> $`3dm_32_547_5725_1_ni_20240327.laz`$epsg
 #> [1] 25832
 #> 
+#> $`3dm_32_547_5725_1_ni_20240327.laz`$area
+#> [1] 347095
+#> 
+#> $`3dm_32_547_5725_1_ni_20240327.laz`$density
+#> [1] 0.009706277
+#> 
+#> $`3dm_32_547_5725_1_ni_20240327.laz`$pulse_density
+#> [1] 0.003860615
+#> 
 #> $`3dm_32_547_5725_1_ni_20240327.laz`$metrics
 #>   i_max   i_mean i_median i_min     i_p5 i_p95     i_sd     t_max  t_median
 #> 1  1845 1269.536     1400    80 414.0001  1667 382.8976 395563552 395563360
-#>       t_min   z_max z_median   z_min
-#> 1 395563136 316.526  264.854 223.448
+#>       t_min   z_max   z_mean z_median   z_min
+#> 1 395563136 316.526 264.5042  264.854 223.448
 #> 
 #> 
 #> $`3dm_32_548_5724_1_ni_20240327.laz`
@@ -631,11 +667,20 @@ las_files |> get_summary()
 #> $`3dm_32_548_5724_1_ni_20240327.laz`$epsg
 #> [1] 25832
 #> 
+#> $`3dm_32_548_5724_1_ni_20240327.laz`$area
+#> [1] 988760.1
+#> 
+#> $`3dm_32_548_5724_1_ni_20240327.laz`$density
+#> [1] 0.01011368
+#> 
+#> $`3dm_32_548_5724_1_ni_20240327.laz`$pulse_density
+#> [1] 0.003464946
+#> 
 #> $`3dm_32_548_5724_1_ni_20240327.laz`$metrics
 #>   i_max   i_mean i_median i_min i_p5 i_p95     i_sd     t_max  t_median
 #> 1  1956 1328.449     1432    93  498  1743 368.4554 395563776 395563360
-#>       t_min   z_max z_median   z_min
-#> 1 395562976 372.281 304.8415 224.578
+#>       t_min   z_max  z_mean z_median   z_min
+#> 1 395562976 372.281 302.912 304.8415 224.578
 #> 
 #> 
 #> $`3dm_32_548_5725_1_ni_20240327.laz`
@@ -671,10 +716,7 @@ las_files |> get_summary()
 #> [1] 17
 #> 
 #> $`3dm_32_548_5725_1_ni_20240327.laz`$npoints_per_return$`7`
-#> [1] 2
-#> 
-#> $`3dm_32_548_5725_1_ni_20240327.laz`$npoints_per_return$`8`
-#> [1] 1
+#> [1] 3
 #> 
 #> 
 #> $`3dm_32_548_5725_1_ni_20240327.laz`$npoints_per_class
@@ -818,11 +860,20 @@ las_files |> get_summary()
 #> $`3dm_32_548_5725_1_ni_20240327.laz`$epsg
 #> [1] 25832
 #> 
+#> $`3dm_32_548_5725_1_ni_20240327.laz`$area
+#> [1] 987443.7
+#> 
+#> $`3dm_32_548_5725_1_ni_20240327.laz`$density
+#> [1] 0.01012412
+#> 
+#> $`3dm_32_548_5725_1_ni_20240327.laz`$pulse_density
+#> [1] 0.004299992
+#> 
 #> $`3dm_32_548_5725_1_ni_20240327.laz`$metrics
 #>   i_max  i_mean i_median i_min i_p5  i_p95     i_sd     t_max  t_median
 #> 1  1919 1327.82     1466    98  452 1711.2 381.1146 395564064 395563552
-#>       t_min   z_max z_median   z_min
-#> 1 395563360 385.486  286.645 232.946
+#>       t_min   z_max   z_mean z_median   z_min
+#> 1 395563360 385.486 292.6202  286.645 232.946
 #> 
 #> 
 ```

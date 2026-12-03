@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">managelidar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,38 @@
       <small>Source: <a href="https://github.com/wiesehahn/managelidar/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="managelidar-020">managelidar 0.2.0<a class="anchor" aria-label="anchor" href="#managelidar-020"></a></h2>
+<div class="section level3">
+<h3 id="raw_to_processed-0-2-0">raw_to_processed()<a class="anchor" aria-label="anchor" href="#raw_to_processed-0-2-0"></a></h3>
+<ul><li>Requires lasR &gt;= 0.22.0; density and pulse density come from <code><a href="https://rdrr.io/pkg/lasR/man/summarise.html" class="external-link">lasR::summarise()</a></code>, summary JSONs keep decimals.</li>
+<li>VPCs follow the STAC pointcloud extension (<code>pc:density</code>, <code>pc:statistics</code> with <code>average</code>/<code>stddev</code>) and contain the corrected acquisition date (median GPS time).</li>
+<li>Filenames use the reference year (Nov/Dec → following year) consistently.</li>
+<li>UTM zone is derived from the CRS (also zone-prefixed eastings, e.g. EPSG:4647); region detection uses bundled state boundaries (offline).</li>
+<li>Ground classification no longer overwrites <code>UserData</code>.</li>
+<li>lasR uses half of the cores per file when processing sequentially.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="deprecations-0-2-0">Deprecations<a class="anchor" aria-label="anchor" href="#deprecations-0-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/create_vpc_enriched.html">create_vpc_enriched()</a></code> is deprecated; use <code><a href="../reference/merge_vpcs.html">merge_vpcs()</a></code> on the VPCs written by <code><a href="../reference/raw_to_processed.html">raw_to_processed()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-fixes-0-2-0">Other fixes<a class="anchor" aria-label="anchor" href="#other-fixes-0-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/get_temporal_extent.html">get_temporal_extent()</a></code>: CSV dates are matched with a 10 m tile tolerance and no files are dropped.</li>
+<li>
+<code><a href="../reference/filter_temporal.html">filter_temporal()</a></code>/<code><a href="../reference/is_multitemporal.html">is_multitemporal()</a></code> warn about dates caused by wrong GPS time encoding (2011-09-14 to 2011-09-21).</li>
+<li>
+<code><a href="../reference/set_names.html">set_names()</a></code> refuses duplicate or existing target names.</li>
+<li>
+<code><a href="../reference/is_classified.html">is_classified()</a></code> handles empty sample circles; COPC sample-based <code><a href="../reference/get_summary.html">get_summary()</a></code> returns <code>NA</code> density.</li>
+<li>Relative hrefs in VPC files are resolved; processing logs with differing columns can be combined.</li>
+<li>
+<code><a href="../reference/write_gpkg.html">write_gpkg()</a></code> keeps files whose metrics fail (with <code>NA</code> metrics).</li>
+<li>New <code><a href="../reference/stac_browse_stop.html">stac_browse_stop()</a></code> stops the local server started by <code><a href="../reference/stac_browse.html">stac_browse()</a></code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.8" id="managelidar-018">managelidar 0.1.8<a class="anchor" aria-label="anchor" href="#managelidar-018"></a></h2>
 <div class="section level3">

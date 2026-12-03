@@ -9,7 +9,7 @@ point classifications other than class 0 (unclassified)."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">managelidar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,7 @@ detected classification codes present in the sampled points.</p></dd>
 
 <dt>classified</dt>
 <dd><p>Logical indicating whether classified points
-(class &gt; 0) are present.</p></dd>
+(class &gt; 0) are present. <code>NA</code> if the file contains no points.</p></dd>
 
 <dt>classes</dt>
 <dd><p>(Optional) List column of detected class codes.</p></dd>
@@ -97,7 +97,9 @@ detected classification codes present in the sampled points.</p></dd>
 To reduce I/O overhead, only a <em>subset</em> of points is sampled:</p><ul><li><p>For LAS/LAZ files, points are sampled from a small circular region (10m radius)
 around the spatial center of the file.</p></li>
 <li><p>For COPC files, only the first two hierarchy levels (0,1) are read.</p></li>
-</ul><p>As a result, classification status is inferred from the sampled points
+</ul><p>If the sample contains no points (e.g. the file center lies in a water body
+or data gap), the entire file is read instead.</p>
+<p>As a result, classification status is inferred from the sampled points
 and may not reflect the full contents of the file. To determine if a LASfile is
 classified this is usually sufficient, but to get class abundances consider using
 <code><a href="get_summary.html">get_summary</a></code>.</p>

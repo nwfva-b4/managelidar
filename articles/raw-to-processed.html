@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">managelidar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -331,11 +331,15 @@ where <code>x</code>/<code>y</code> are the lower-left corner of the
 containing standard 1000x1000m tile (full meters, grid-snapped) -
 e.g. <code>550000</code> even if the actual data extent’s min corner is
 <code>550011</code>.</p>
-<p>The year is derived from the GPStime of the first point in the point
-cloud if possible, and from median GPStime or header information
-otherwise. The <code>region</code> code is either supplied via the
-<code>region</code> parameter or auto-detected by intersecting tile
-centroids with federal state boundaries. <code>campaign</code> (NWFVA
+<p>The acquisition date is derived from the median GPStime of the point
+cloud if possible, and from the GPStime of the first point, a
+<code>from_csv</code> table or header information otherwise. It is
+written as <code>datetime</code> to the per-file VPC. The year in the
+filename is the reference year of that date: acquisitions in November
+and December count as the following year. The <code>region</code> code
+is either supplied via the <code>region</code> parameter or
+auto-detected by intersecting tile centroids with federal state
+boundaries (shipped with the package). <code>campaign</code> (NWFVA
 only) is always manually supplied, since it cannot be derived from the
 data.</p>
 <p>If GPS time is unavailable or invalid, a <code>from_csv</code> table

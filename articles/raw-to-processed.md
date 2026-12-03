@@ -158,12 +158,15 @@ where `x`/`y` are the lower-left corner of the containing standard
 1000x1000m tile (full meters, grid-snapped) - e.g. `550000` even if the
 actual data extent’s min corner is `550011`.
 
-The year is derived from the GPStime of the first point in the point
-cloud if possible, and from median GPStime or header information
-otherwise. The `region` code is either supplied via the `region`
-parameter or auto-detected by intersecting tile centroids with federal
-state boundaries. `campaign` (NWFVA only) is always manually supplied,
-since it cannot be derived from the data.
+The acquisition date is derived from the median GPStime of the point
+cloud if possible, and from the GPStime of the first point, a `from_csv`
+table or header information otherwise. It is written as `datetime` to
+the per-file VPC. The year in the filename is the reference year of that
+date: acquisitions in November and December count as the following year.
+The `region` code is either supplied via the `region` parameter or
+auto-detected by intersecting tile centroids with federal state
+boundaries (shipped with the package). `campaign` (NWFVA only) is always
+manually supplied, since it cannot be derived from the data.
 
 If GPS time is unavailable or invalid, a `from_csv` table of acquisition
 dates can also be used as a fallback. The source of the date is recorded

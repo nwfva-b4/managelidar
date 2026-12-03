@@ -73,5 +73,5 @@ collections added since) are preserved.
 ``` r
 tempfile("stac-managelidar-") |>
   stac_create_catalog(id = "lidar_ni", title = "Sample Catalog")
-#> ✔ Created catalog lidar_ni at /tmp/RtmpTzM2Iw/stac-managelidar-28adca12a8e/catalog.json
+#> ✔ Created catalog lidar_ni at /tmp/RtmpVGgDOT/stac-managelidar-2a4c2cdc685b/catalog.json
 ```

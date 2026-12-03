@@ -39,5 +39,7 @@ resolve_naming_components(vpc, region = NULL, from_csv = NULL, epsg = 25832L)
 ## Value
 
 A list with `files`, `zone`, `minx`/`miny`/`maxx`/`maxy`, `tilesize`,
-`region`, `year`, `date_source`, `ext_suffix` - one value per file
-(recycled for scalar inputs like an explicit `region`).
+`region`, `date` (acquisition date), `year` (reference year, see
+[`reference_year()`](https://wiesehahn.github.io/managelidar/reference/reference_year.md)),
+`date_source`, `ext_suffix` - one value per file (recycled for scalar
+inputs like an explicit `region`).

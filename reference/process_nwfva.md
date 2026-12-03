@@ -97,6 +97,6 @@ process_nwfva(path = folder, campaign = "solling_sgb4", out_dir = out_dir, regio
 #> Warning: GDAL Error 1: ni_als_2024_solling_sgb4_punktwolke_548000_5725000.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpTzM2Iw/logfiles/processing_log_2026-11-26_10-33-09.json
+#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-14.json
 # }
 ```

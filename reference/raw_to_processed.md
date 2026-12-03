@@ -221,12 +221,15 @@ convention
 (`{region}_{platform}_{year}_{campaign}_{product}_{x}_{y}.laz`).
 
 The year is extracted from median GPS time to avoid errors from
-individual erroneous points. Region can be specified or auto-detected
-from input filenames.
+individual erroneous points. It is the reference year: acquisitions in
+November and December are assigned to the following year. Region can be
+specified or auto-detected from input filenames.
 
 **Performance:** Processing runs in parallel (via mirai) when 20+ files
-are detected, using half of available CPU cores. A comprehensive JSON
-log documents all processing steps, timing, and any warnings or errors.
+are detected, using half of available CPU cores. With fewer files, they
+are processed one after another and lasR uses half of the cores for each
+file. A comprehensive JSON log documents all processing steps, timing,
+and any warnings or errors.
 
 ## Examples
 
@@ -248,7 +251,7 @@ raw_to_processed(path = folder, out_dir = out_dir)
 #> Warning: GDAL Error 1: 3dm_32_548_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpTzM2Iw/logfiles/processing_log_2026-11-26_10-33-11.json
+#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-15.json
 
 # NWFVA naming convention
 out_dir_nwfva <- tempfile("processed_nwfva_")
@@ -268,6 +271,6 @@ raw_to_processed(
 #> Warning: GDAL Error 1: ni_als_2024_solling_sgb4_punktwolke_548000_5725000.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpTzM2Iw/logfiles/processing_log_2026-11-26_10-33-14.json
+#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-17.json
 # }
 ```

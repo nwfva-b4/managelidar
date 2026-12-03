@@ -1,7 +1,22 @@
-# Create enriched Virtual Point Cloud with outlines and summary metadata
+# Create enriched Virtual Point Cloud with outlines and summary metadata (deprecated)
 
-Creates an enriched VPC from LAS/LAZ/COPC files with detailed outline
-geometries and summary statistics.
+`create_vpc_enriched()` is deprecated. It expects `metadata/<id>.json`
+summaries and `outlines/<id>.geojson` files, which
+[`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
+no longer creates. Instead,
+[`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
+writes a per-file VPC to `metadata/` that already contains densities,
+statistics and the overview asset. Merge these into a collection VPC
+with
+[`merge_vpcs`](https://wiesehahn.github.io/managelidar/reference/merge_vpcs.md):
+
+    vpc_files <- list.files("processed/metadata", pattern = "[.]vpc$",
+                            full.names = TRUE, recursive = TRUE)
+    merge_vpcs(vpc_files, out_file = "processed/collection.vpc")
+
+The function still works with JSON summaries created by
+[`get_summary`](https://wiesehahn.github.io/managelidar/reference/get_summary.md)
+and user-supplied outlines.
 
 ## Usage
 
@@ -50,10 +65,6 @@ is provided, saves to file and returns the file path.
 
 ## Details
 
-This function is typically used after
-[`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
-to create a collection-level VPC with enhanced metadata.
-
 This function enriches VPC features with:
 
 - Detailed outline geometries (WGS84 polygons instead of bounding boxes)
@@ -64,35 +75,31 @@ This function enriches VPC features with:
 
 - Classification and return number distributions
 
-**Typical workflow:**
-
-1.  Run
-    [`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
-    to create processed point clouds with outlines and metadata in
-    standardized directories
-
-2.  Run `create_vpc_enriched` to create a collection VPC with enhanced
-    metadata from those directories
-
 **Auto-detection:** When `outlines` or `metadata` are NULL, the function
 looks for directories named 'outlines' and 'metadata' in the parent
-directory of the input files (as created by
-[`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)).
+directory of the input files.
 
 **Selective enrichment:** Set `outlines = FALSE` to skip geometry
 enrichment, or `metadata = FALSE` to skip metadata enrichment.
 
 The enriched VPC follows the STAC pointcloud extension specification
-with additional custom properties for point and pulse density.
+(`pc:density`, `pc:statistics`), with `pc:pulse_density` as additional
+property. Densities are based on the outline area if available,
+otherwise on the bounding box area reported in the summary.
+
+## See also
+
+[`merge_vpcs`](https://wiesehahn.github.io/managelidar/reference/merge_vpcs.md),
+[`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
 
 ## Examples
 
 ``` r
-# Typical workflow after raw_to_processed
+# \donttest{
+# Replacement: merge the per-file VPCs written by raw_to_processed()
 folder <- system.file("extdata", package = "managelidar")
-vpc_enriched <- folder |>
-  raw_to_processed() |>
-  create_vpc_enriched()
+out_dir <- tempfile("processed_")
+raw_to_processed(folder, out_dir = out_dir, region = "ni")
 #> Process 5 LASfiles
 #> Warning: GDAL Error 1: 3dm_32_547_5724_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
@@ -105,7 +112,11 @@ vpc_enriched <- folder |>
 #> Warning: GDAL Error 1: 3dm_32_548_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
 #> Warning: GDAL Error 1: Zero positional arguments expected
 #> 
-#> Processing log written to: /tmp/RtmpTzM2Iw/logfiles/processing_log_2026-11-26_10-32-52.json
-#> Warning: No valid VPC objects or LAS/LAZ/COPC files found
-#> Warning: No valid VPC features found
+#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-01.json
+vpc_files <- list.files(file.path(out_dir, "metadata"),
+  pattern = "[.]vpc$", full.names = TRUE
+)
+merge_vpcs(vpc_files)
+#> Error in merge_vpcs(vpc_files): No VPC files provided.
+# }
 ```

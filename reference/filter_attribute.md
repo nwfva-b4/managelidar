@@ -57,13 +57,15 @@ Standard VPC files (as created by lasR) contain these properties:
 
 - `` `proj:wkt2` `` - WKT2 CRS definition
 
-Enriched VPCs (created with
-[`create_vpc_enriched`](https://wiesehahn.github.io/managelidar/reference/create_vpc_enriched.md))
+VPCs written by
+[`raw_to_processed`](https://wiesehahn.github.io/managelidar/reference/raw_to_processed.md)
+(in `metadata/`, merge them with
+[`merge_vpcs`](https://wiesehahn.github.io/managelidar/reference/merge_vpcs.md))
 also contain:
 
-- `pointdensity` - Points per square meter
+- `` `pc:density` `` - Points per square meter
 
-- `pulsedensity` - Pulses per square meter
+- `` `pc:pulse_density` `` - Pulses (first returns) per square meter
 
 - `` `pc:statistics` `` - Statistical summaries (nested structure)
 
@@ -380,15 +382,28 @@ folder |>
 #> 3 /home/runner/work/_temp/Library/managelidar/extdata/3dm_32_548_5724_1_ni_20240327.laz, data
 #> 
 
-# Filter enriched VPC by density
-folder |>
-  create_vpc_enriched() |>
-  filter_attribute(pointdensity >= 10)
-#> Create enriched VPC with 5 features
-#> No outline directory found - skipping geometry enrichment
-#> No metadata directory found - skipping metadata enrichment
-#> Warning: Both outlines and metadata are FALSE - nothing to enrich
-#> Warning: No features match filter criteria
+# Filter VPCs written by raw_to_processed() by density
+# \donttest{
+out_dir <- tempfile("processed_")
+raw_to_processed(folder, out_dir = out_dir, region = "ni")
+#> Process 5 LASfiles
+#> Warning: GDAL Error 1: 3dm_32_547_5724_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
+#> Warning: GDAL Error 1: Zero positional arguments expected
+#> Warning: GDAL Error 1: 3dm_32_547_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
+#> Warning: GDAL Error 1: Zero positional arguments expected
+#> Warning: GDAL Error 1: 3dm_32_548_5724_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
+#> Warning: GDAL Error 1: Zero positional arguments expected
+#> Warning: GDAL Error 1: 3dm_32_548_5725_1_ni_2023.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
+#> Warning: GDAL Error 1: Zero positional arguments expected
+#> Warning: GDAL Error 1: 3dm_32_548_5725_1_ni_2024.tif, band 1: Failed to compute statistics, no valid pixels found in sampling.
+#> Warning: GDAL Error 1: Zero positional arguments expected
+#> 
+#> Processing log written to: /tmp/RtmpVGgDOT/logfiles/processing_log_2026-12-03_14-05-04.json
+list.files(file.path(out_dir, "metadata"), pattern = "[.]vpc$", full.names = TRUE) |>
+  merge_vpcs() |>
+  filter_attribute(`pc:density` >= 0.01)
+#> Error in merge_vpcs(list.files(file.path(out_dir, "metadata"), pattern = "[.]vpc$",     full.names = TRUE)): No VPC files provided.
+# }
 
 # Chain with dedicated filter functions
 folder |>

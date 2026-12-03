@@ -11,7 +11,7 @@ has multiple observations and how many."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">managelidar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,6 +113,11 @@ coverage). It reads extent and date information from a VPC (Virtual Point Cloud)
 optionally snaps coordinates to a regular grid, and groups observations by spatial extent.</p>
 <p>When <code>entire_tiles = TRUE</code>, only tiles that are 1000x1000 m and
 aligned to a 1000 m grid are included in the analysis.</p>
+<p>Dates are taken from the VPC <code>datetime</code> as is (for raw files: GPS time of
+the first point, or the header date). VPCs written by
+<code><a href="raw_to_processed.html">raw_to_processed</a></code> contain the corrected acquisition date. A
+warning is given for dates caused by wrong GPS time encoding (2011-09-14 to
+2011-09-21); <code><a href="get_temporal_extent.html">get_temporal_extent</a></code> corrects these.</p>
 <p>When <code>tolerance &gt; 0</code>, coordinates within that distance of a grid line are
 snapped to handle minor inaccuracies.</p>
     </div>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">managelidar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,6 +80,14 @@ granularity of <code>start</code>:</p><ul><li><p>Year only ("2024"): end of that
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A VPC object (list) containing only features within the temporal range.
 Returns NULL invisibly if no features match the filter.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Dates are taken from the VPC <code>datetime</code> as is (for raw files: GPS time of
+the first point, or the header date). VPCs written by
+<code><a href="raw_to_processed.html">raw_to_processed</a></code> contain the corrected acquisition date. A
+warning is given for dates caused by wrong GPS time encoding (2011-09-14 to
+2011-09-21); <code><a href="get_temporal_extent.html">get_temporal_extent</a></code> corrects these.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

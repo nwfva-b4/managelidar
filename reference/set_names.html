@@ -13,7 +13,7 @@ schemas."><meta property="og:image" content="https://wiesehahn.github.io/managel
 
     <a class="navbar-brand me-2" href="../index.html">managelidar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,6 +128,13 @@ from the data.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisibly returns a <code>data.frame</code> with columns <code>from</code> and <code>to</code> showing original and new filenames.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>To prevent data loss, <code>set_names()</code> aborts without renaming any file
+(also in a dry run) if two files would get the same name (e.g. two
+acquisitions of the same tile in the same reference year), or if a target
+file already exists.</p>
     </div>
 
     <div class="section level2">

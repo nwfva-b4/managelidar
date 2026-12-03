@@ -87,6 +87,13 @@ set_names(
 Invisibly returns a `data.frame` with columns `from` and `to` showing
 original and new filenames.
 
+## Details
+
+To prevent data loss, `set_names()` aborts without renaming any file
+(also in a dry run) if two files would get the same name (e.g. two
+acquisitions of the same tile in the same reference year), or if a
+target file already exists.
+
 ## Examples
 
 ``` r

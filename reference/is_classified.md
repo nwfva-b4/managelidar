@@ -47,6 +47,7 @@ A `data.frame` with columns:
 - classified:
 
   Logical indicating whether classified points (class \> 0) are present.
+  `NA` if the file contains no points.
 
 - classes:
 
@@ -61,6 +62,9 @@ reduce I/O overhead, only a *subset* of points is sampled:
   (10m radius) around the spatial center of the file.
 
 - For COPC files, only the first two hierarchy levels (0,1) are read.
+
+If the sample contains no points (e.g. the file center lies in a water
+body or data gap), the entire file is read instead.
 
 As a result, classification status is inferred from the sampled points
 and may not reflect the full contents of the file. To determine if a

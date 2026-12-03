@@ -6,9 +6,6 @@
   : Validate LASfile names according to a naming standard
 - [`check_tiling()`](https://wiesehahn.github.io/managelidar/reference/check_tiling.md)
   : Check if tiles are valid (correct size and aligned to grid)
-- [`create_vpc_enriched()`](https://wiesehahn.github.io/managelidar/reference/create_vpc_enriched.md)
-  : Create enriched Virtual Point Cloud with outlines and summary
-  metadata
 - [`filter_attribute()`](https://wiesehahn.github.io/managelidar/reference/filter_attribute.md)
   : Filter VPC features by attribute values
 - [`filter_earliest()`](https://wiesehahn.github.io/managelidar/reference/filter_earliest.md)
@@ -74,6 +71,8 @@
   : Add LASfile items to an existing STAC collection
 - [`stac_browse()`](https://wiesehahn.github.io/managelidar/reference/stac_browse.md)
   : Browse a STAC catalog
+- [`stac_browse_stop()`](https://wiesehahn.github.io/managelidar/reference/stac_browse_stop.md)
+  : Stop the local servers started by stac_browse()
 - [`stac_create_catalog()`](https://wiesehahn.github.io/managelidar/reference/stac_create_catalog.md)
   : Create (or update) a STAC catalog
 - [`stac_set_icon()`](https://wiesehahn.github.io/managelidar/reference/stac_set_icon.md)
