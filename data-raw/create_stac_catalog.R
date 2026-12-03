@@ -31,7 +31,7 @@ providers <- list(
 col1 <- cat |>
   stac_add_collection(id = "example_collection1",
                       title = "Example Collection #1",
-                      license = " 	CC-BY-4.0",
+                      license = "CC-BY-4.0",
                       description = "This is an example for a STAC-collection, there can be multiple collections per catalog and also collections within collections.",
                       keywords = c("example", "test", "collection"),
                       thumbnail = "https://ps.w.org/kama-thumbnail/assets/icon-256x256.png?rev=2836004",
