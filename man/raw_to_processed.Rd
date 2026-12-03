@@ -149,7 +149,9 @@ December are assigned to the following year. Region can be specified or auto-det
 
 \strong{Performance:}
 Processing runs in parallel (via mirai) when 20+ files are detected, using
-half of available CPU cores. A comprehensive JSON log documents all processing
+half of available CPU cores. With fewer files, they are processed one after
+another and lasR uses half of the cores for each file. A comprehensive JSON
+log documents all processing
 steps, timing, and any warnings or errors.
 }
 \examples{

@@ -38,26 +38,12 @@ map_las <- function(files, FUN, workers = NULL) {
     })
   }
 
-  # Resolve number of workers
-
-  n_cores <- parallel::detectCores(logical = TRUE)
-  max_workers <- max(1L, n_cores) # hard cap: cannot exceed logical cores
-  safe_workers <- max(1L, floor(n_cores / 2L)) # recommended default
-
-  n_workers <- if (!is.null(workers)) {
-    w <- as.integer(workers)
-    if (w > safe_workers) {
-      cli::cli_warn(
-        "Requested {w} workers exceeds the recommended maximum ({safe_workers} = half of {n_cores} logical cores). Using more workers than this may exhaust available RAM, since each worker loads its own copy of the point cloud data."
-      )
-    }
-    w
-  } else if (n >= 20L) {
-    safe_workers
-  } else {
-    1L
+  if (!is.null(workers) && as.integer(workers) > half_cores()) {
+    cli::cli_warn(
+      "Requested {as.integer(workers)} workers exceeds the recommended maximum ({half_cores()} = half of {parallel::detectCores(logical = TRUE)} logical cores). Using more workers than this may exhaust available RAM, since each worker loads its own copy of the point cloud data."
+    )
   }
-  n_workers <- min(n_workers, n, max_workers)
+  n_workers <- resolve_workers(n, workers)
 
   if (n_workers > 1L) {
     message("Processing ", n, " LASfiles in parallel (", n_workers, " workers)")
@@ -71,4 +57,33 @@ map_las <- function(files, FUN, workers = NULL) {
   }
 
   lapply(files, safe_FUN)
+}
+
+#' Half of the available logical cores
+#'
+#' Default parallelism of the package (see [map_las()]).
+#'
+#' @return Integer, at least 1.
+#' @keywords internal
+half_cores <- function() {
+  max(1L, as.integer(floor(parallel::detectCores(logical = TRUE) / 2L)))
+}
+
+
+#' Resolve the number of parallel workers used by map_las()
+#'
+#' @param n Integer. Number of files.
+#' @param workers Integer or `NULL`, see [map_las()].
+#'
+#' @return Integer number of workers (1 = sequential).
+#' @keywords internal
+resolve_workers <- function(n, workers = NULL) {
+  n_workers <- if (!is.null(workers)) {
+    as.integer(workers)
+  } else if (n >= 20L) {
+    half_cores()
+  } else {
+    1L
+  }
+  max(1L, min(n_workers, n, parallel::detectCores(logical = TRUE)))
 }

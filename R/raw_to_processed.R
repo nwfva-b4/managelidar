@@ -109,7 +109,9 @@
 #'
 #' **Performance:**
 #' Processing runs in parallel (via mirai) when 20+ files are detected, using
-#' half of available CPU cores. A comprehensive JSON log documents all processing
+#' half of available CPU cores. With fewer files, they are processed one after
+#' another and lasR uses half of the cores for each file. A comprehensive JSON
+#' log documents all processing
 #' steps, timing, and any warnings or errors.
 #'
 #' @export
@@ -323,7 +325,7 @@ raw_to_processed <- function(path,
         "z_min", "z_median", "z_max"
       )
     )
-    summary_original <- lasR::exec(summarise_original, on = las_in_memory, with = list(progress = FALSE, ncores = 1))
+    summary_original <- lasR::exec(summarise_original, on = las_in_memory, with = list(progress = FALSE, ncores = lasr_ncores))
 
     #-------------------------------------------------------------------------------------------------------------------------------------------------#
     # Update year in filename based on median GPS time
@@ -690,13 +692,13 @@ raw_to_processed <- function(path,
     #-------------------------------------------------------------------------------------------------------------------------------------------------#
     # apply processing pipeline
     #-------------------------------------------------------------------------------------------------------------------------------------------------#
-    ans <- lasR::exec(pipeline, on = las_in_memory, with = list(progress = FALSE, ncores = 1))
+    ans <- lasR::exec(pipeline, on = las_in_memory, with = list(progress = FALSE, ncores = lasr_ncores))
 
 
     #-------------------------------------------------------------------------------------------------------------------------------------------------#
     # create spatial index
     #-------------------------------------------------------------------------------------------------------------------------------------------------#
-    lasR::exec(lasR::write_lax(embedded = TRUE), on = ans$write_las, with = list(progress = FALSE, ncores = 1))
+    lasR::exec(lasR::write_lax(embedded = TRUE), on = ans$write_las, with = list(progress = FALSE, ncores = lasr_ncores))
 
     # move to final location now that lax is embedded
     fs::file_move(pointcloud_tmp, pointcloud_file)
@@ -917,6 +919,10 @@ raw_to_processed <- function(path,
   if (verbose) {
     message(sprintf("Process %d LASfiles", length(files)))
   }
+
+  # lasR cores per file: half of the logical cores are shared among workers
+  # (sequential processing uses all of them for the one file at a time)
+  lasr_ncores <- max(1L, half_cores() %/% resolve_workers(length(files), workers))
 
   # apply function
   results <- map_las(files, raw_to_processed_per_file, workers = workers)
