@@ -4,21 +4,34 @@
 #' browser so you can explore its collections and items visually.
 #' Uses either [STAC Map](https://github.com/developmentseed/stac-map) or [STAC Browser](https://github.com/radiantearth/stac-browser).
 #'
+#' The catalog is served by a local web server, which keeps running in the
+#' background of the R session. Stop it with [stac_browse_stop()] (or by
+#' restarting R).
+#'
 #' @param catalog Path to `catalog.json` (the root of the STAC tree).
-#' 
+#'
 #' @param tool Can be either `"stac-browser"` (default) or `"stac-map"`.
 #'
-#' @return Nothing (called for its side effect of opening a browser).
+#' @return The httpuv server object, invisibly (called for its side effect of
+#'   opening a browser).
+#'
+#' @seealso [stac_browse_stop()]
 #'
 #' @examples
-#' cat <- tempfile("stac-managelidar-") |>
-#'   stac_create_catalog(id = "lidar_ni") 
-#' col <- cat |>
-#'   stac_add_collection(id = "lidar_ni", title = "Lidar Solling")
-#' cat |> stac_browse()
+#' if (interactive()) {
+#'   cat <- tempfile("stac-managelidar-") |>
+#'     stac_create_catalog(id = "lidar_ni")
+#'   col <- cat |>
+#'     stac_add_collection(id = "lidar_ni", title = "Lidar Solling")
+#'   cat |> stac_browse()
+#'
+#'   # stop the local server when done
+#'   stac_browse_stop()
+#' }
 #'
 #' @export
-stac_browse <- function(catalog, tool = "stac-browser") {
+stac_browse <- function(catalog, tool = c("stac-browser", "stac-map")) {
+  tool <- match.arg(tool)
   if (!fs::file_exists(catalog)) {
     cli::cli_abort("Catalog file does not exist: {.path {catalog}}")
   }
@@ -27,27 +40,42 @@ stac_browse <- function(catalog, tool = "stac-browser") {
   port <- httpuv::randomPort()
 
   app <- list(call = function(req) stac_browse_handle_request(req, root_dir))
-  httpuv::startServer("127.0.0.1", port, app)
+  server <- httpuv::startServer("127.0.0.1", port, app)
+  .managelidar_cache$stac_servers <- c(.managelidar_cache$stac_servers, list(server))
 
-  # Set URL based on tool parameter
-  if (tool == "stac-browser") {
-    browser_url <- sprintf(
+  browser_url <- switch(tool,
+    "stac-browser" = sprintf(
       "https://radiantearth.github.io/stac-browser/#/external/http://localhost:%d/catalog.json",
       port
-    )
-  } else if (tool == "stac-map") {
-    browser_url <- sprintf(
+    ),
+    "stac-map" = sprintf(
       "https://developmentseed.org/stac-map/?href=http://localhost:%d/catalog.json",
       port
     )
-  } else {
-    cli::cli_abort("Invalid tool parameter: {.val {tool}}. Must be 'stac-browser' or 'stac-map'.")
-  }
+  )
 
   cli::cli_alert_success("Opening catalog in your browser...")
+  cli::cli_alert_info("Serving {.path {root_dir}} on port {port}. Stop with {.run managelidar::stac_browse_stop()}.")
   utils::browseURL(browser_url)
 
-  invisible()
+  invisible(server)
+}
+
+#' Stop the local servers started by stac_browse()
+#'
+#' @return Number of stopped servers, invisibly.
+#'
+#' @seealso [stac_browse()]
+#'
+#' @export
+stac_browse_stop <- function() {
+  servers <- .managelidar_cache$stac_servers
+  for (s in servers) {
+    if (s$isRunning()) s$stop()
+  }
+  .managelidar_cache$stac_servers <- NULL
+  cli::cli_alert_success("Stopped {length(servers)} STAC server{?s}.")
+  invisible(length(servers))
 }
 
 #' Handle a single HTTP request for stac_browse()
@@ -73,7 +101,9 @@ stac_browse_handle_request <- function(req, root_dir) {
   }
 
   # Guard against escaping root_dir via ../
-  if (!startsWith(fs::path_real(file_path), fs::path_real(root_dir))) {
+  # (path_has_parent() compares whole path components, unlike a string prefix
+  # check that would also accept a sibling like "root_dir2/")
+  if (!fs::path_has_parent(fs::path_real(file_path), fs::path_real(root_dir))) {
     return(list(status = 403L, headers = stac_browse_cors_headers(), body = "Forbidden"))
   }
 

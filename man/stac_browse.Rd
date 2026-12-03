@@ -4,7 +4,7 @@
 \alias{stac_browse}
 \title{Browse a STAC catalog}
 \usage{
-stac_browse(catalog, tool = "stac-browser")
+stac_browse(catalog, tool = c("stac-browser", "stac-map"))
 }
 \arguments{
 \item{catalog}{Path to \code{catalog.json} (the root of the STAC tree).}
@@ -12,18 +12,32 @@ stac_browse(catalog, tool = "stac-browser")
 \item{tool}{Can be either \code{"stac-browser"} (default) or \code{"stac-map"}.}
 }
 \value{
-Nothing (called for its side effect of opening a browser).
+The httpuv server object, invisibly (called for its side effect of
+opening a browser).
 }
 \description{
 Opens a STAC catalog (created with \code{\link[=stac_create_catalog]{stac_create_catalog()}}) in your
 browser so you can explore its collections and items visually.
 Uses either \href{https://github.com/developmentseed/stac-map}{STAC Map} or \href{https://github.com/radiantearth/stac-browser}{STAC Browser}.
 }
+\details{
+The catalog is served by a local web server, which keeps running in the
+background of the R session. Stop it with \code{\link[=stac_browse_stop]{stac_browse_stop()}} (or by
+restarting R).
+}
 \examples{
-cat <- tempfile("stac-managelidar-") |>
-  stac_create_catalog(id = "lidar_ni") 
-col <- cat |>
-  stac_add_collection(id = "lidar_ni", title = "Lidar Solling")
-cat |> stac_browse()
+if (interactive()) {
+  cat <- tempfile("stac-managelidar-") |>
+    stac_create_catalog(id = "lidar_ni")
+  col <- cat |>
+    stac_add_collection(id = "lidar_ni", title = "Lidar Solling")
+  cat |> stac_browse()
 
+  # stop the local server when done
+  stac_browse_stop()
+}
+
+}
+\seealso{
+\code{\link[=stac_browse_stop]{stac_browse_stop()}}
 }

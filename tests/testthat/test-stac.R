@@ -158,3 +158,39 @@ test_that("stac_browse_handle_request() 404s cleanly for a missing file", {
   )
   expect_equal(resp_ok$status, 200L)
 })
+
+test_that("stac_browse_handle_request() forbids sibling directories with the same prefix", {
+  base <- tempfile("stac-browse-prefix-")
+  root <- file.path(base, "root")
+  sibling <- file.path(base, "root2")
+  dir.create(root, recursive = TRUE)
+  dir.create(sibling)
+  writeLines("{}", file.path(sibling, "secret.json"))
+
+  resp <- stac_browse_handle_request(
+    list(REQUEST_METHOD = "GET", PATH_INFO = "/../root2/secret.json"),
+    root_dir = root
+  )
+  expect_equal(resp$status, 403L)
+})
+
+test_that("stac_browse() validates tool before starting a server and can be stopped", {
+  root <- tempfile("stac-browse-server-")
+  cat_path <- stac_create_catalog(root, id = "lidar_ni", title = "Test Catalog")
+
+  # don't open a real browser
+  old <- options(browser = function(url) invisible(NULL))
+  on.exit(options(old), add = TRUE)
+  on.exit(suppressMessages(stac_browse_stop()), add = TRUE)
+
+  n_before <- length(httpuv::listServers())
+  expect_error(stac_browse(cat_path, tool = "nope"))
+  expect_length(httpuv::listServers(), n_before)
+
+  server <- suppressMessages(stac_browse(cat_path))
+  expect_true(server$isRunning())
+
+  expect_equal(suppressMessages(stac_browse_stop()), 1L)
+  expect_false(server$isRunning())
+  expect_length(httpuv::listServers(), n_before)
+})
