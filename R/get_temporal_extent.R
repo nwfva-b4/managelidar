@@ -161,25 +161,7 @@ get_temporal_extent <- function(path, per_file = TRUE, full.names = FALSE,
 
   # Override non-GPS dates with CSV if provided
   if (!is.null(from_csv) && file.exists(from_csv) && nrow(dates_gpstime_false) > 0) {
-    acquisitions <- utils::read.csv(from_csv) |>
-      dplyr::mutate(
-        date_from_file = lubridate::ymd(date),
-        minx = minx * 1000,
-        miny = miny * 1000
-      ) |>
-      dplyr::select(minx, miny, date_from_file)
-
-    dates_gpstime_false <- dates_gpstime_false |>
-      dplyr::left_join(acquisitions, by = c("xmin" = "minx", "ymin" = "miny")) |>
-      dplyr::filter(is.na(date_from_file) | date_from_file <= date) |>
-      dplyr::group_by(xmin, ymin, date) |>
-      dplyr::slice_max(order_by = date_from_file, n = 1, with_ties = FALSE) |>
-      dplyr::ungroup() |>
-      dplyr::mutate(
-        date_source = dplyr::if_else(is.na(date_from_file), "header_creation_year", "csv"),
-        date = dplyr::if_else(is.na(date_from_file), date, date_from_file)
-      ) |>
-      dplyr::select(filename, gpstime, date, date_source)
+    dates_gpstime_false <- match_csv_dates(dates_gpstime_false, utils::read.csv(from_csv))
   } else if (nrow(dates_gpstime_false) > 0) {
     dates_gpstime_false <- dates_gpstime_false |>
       dplyr::mutate(date_source = "header_creation_year") |>
@@ -252,4 +234,49 @@ get_temporal_extent <- function(path, per_file = TRUE, full.names = FALSE,
   }
 
   as.data.frame(dates)
+}
+
+
+#' Assign acquisition dates from a CSV table to files without GPS time
+#'
+#' Files are matched to CSV tiles (1 km, coordinates in km) by their
+#' lower-left corner, snapped with the same 10 m tolerance as used for
+#' filenames (see [resolve_naming_components()]), since the first point is
+#' rarely exactly on the tile border. Per file, the latest acquisition date
+#' that is not after the file creation date (header date) is used. Files
+#' without a matching acquisition keep their header date.
+#'
+#' @param dates data.frame with columns `filename`, `gpstime`, `date` (header
+#'   date), `xmin`, `ymin` (file extent).
+#' @param acquisitions data.frame with columns `minx`, `miny` (tile
+#'   coordinates in km) and `date` (YYYY-MM-DD).
+#'
+#' @return `dates` with columns `filename`, `gpstime`, `date`, `date_source`
+#'   (`"csv"` or `"header_creation_year"`), one row per file.
+#' @keywords internal
+match_csv_dates <- function(dates, acquisitions) {
+  max_error <- 10
+
+  acquisitions <- acquisitions |>
+    dplyr::mutate(date_from_file = lubridate::ymd(date)) |>
+    dplyr::select(minx, miny, date_from_file)
+
+  dates |>
+    dplyr::mutate(
+      tile_x = floor((xmin + max_error) / 1000),
+      tile_y = floor((ymin + max_error) / 1000)
+    ) |>
+    dplyr::left_join(acquisitions, by = c("tile_x" = "minx", "tile_y" = "miny"), relationship = "many-to-many") |>
+    # an acquisition must precede the file creation date; discard later
+    # ones, but keep the file (falls back to the header date)
+    dplyr::mutate(date_from_file = dplyr::if_else(date_from_file <= date, date_from_file, as.Date(NA))) |>
+    dplyr::group_by(filename) |>
+    dplyr::slice_max(order_by = date_from_file, n = 1, with_ties = FALSE, na_rm = FALSE) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      date_source = dplyr::if_else(is.na(date_from_file), "header_creation_year", "csv"),
+      date = dplyr::if_else(is.na(date_from_file), date, date_from_file)
+    ) |>
+    dplyr::select(filename, gpstime, date, date_source) |>
+    as.data.frame()
 }
