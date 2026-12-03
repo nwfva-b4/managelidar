@@ -706,7 +706,11 @@ raw_to_processed <- function(path,
           return(as.list(lapply(x, as.integer)))
         }
         if (is.numeric(x)) {
-          return(as.integer(x))
+          # counts are whole numbers; area/density/pulse_density (lasR >= 0.22) are not
+          if (all(is.na(x) | x == round(x))) {
+            return(as.integer(x))
+          }
+          return(round(x, 2))
         }
         x
       })
@@ -769,28 +773,17 @@ raw_to_processed <- function(path,
     #-------------------------------------------------------------------------------------------------------------------------------------------------#
     vpc <- resolve_vpc(pointcloud_file, epsg = epsg, out_file = NULL)
 
-    bbox_vals <- vpc$features$properties[[1]]$`proj:bbox`
-    size_extent_m2 <- as.numeric(sf::st_area(
-      sf::st_as_sfc(sf::st_bbox(
-        c(
-          xmin = bbox_vals[1], ymin = bbox_vals[2],
-          xmax = bbox_vals[3], ymax = bbox_vals[4]
-        ),
-        crs = epsg
-      ))
-    ))
-
     metadata_content <- ans$summary
     # Add metadata if exists
     if (!is.null(metadata_content)) {
       new_props <- list()
 
-      # Point and pulse density
-      if (!is.null(size_extent_m2) && size_extent_m2 > 0) {
-        new_props$`pc:density` <- round(metadata_content$npoints / size_extent_m2, 2)
-        first_returns <- metadata_content$npoints_per_return[["1"]]
+      # Point and pulse density (computed by lasR::summarise() on the bounding box area,
+      # pulses = first returns)
+      if (isTRUE(metadata_content$area > 0)) {
+        new_props$`pc:density` <- round(metadata_content$density, 2)
         # pulse density not yet implemented, but as suggested in https://github.com/stac-extensions/pointcloud/issues/18
-        new_props$`pc:pulse_density` <- round(first_returns / size_extent_m2, 2)
+        new_props$`pc:pulse_density` <- round(metadata_content$pulse_density, 2)
       }
 
       new_props$date_source <- date_source

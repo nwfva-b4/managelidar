@@ -177,15 +177,20 @@ create_vpc_enriched <- function(path, outlines = NULL, metadata = NULL, out_file
     if (!is.null(metadata_content)) {
       new_props <- list()
 
-      # Point density
+      # Point and pulse density (first returns per square meter)
+      # prefer the outline area (actual coverage); otherwise fall back to the
+      # bounding-box based densities reported by lasR::summarise() (lasR >= 0.22)
       if (!is.null(outline_area)) {
         new_props$pointdensity <- round(metadata_content$npoints / outline_area, 2)
-      }
-
-      # Pulse density (first returns per square meter)
-      if (!is.null(outline_area)) {
         first_returns <- metadata_content$npoints_per_return[["1"]]
         new_props$pulsedensity <- round(first_returns / outline_area, 2)
+      } else {
+        if (!is.null(metadata_content$density)) {
+          new_props$pointdensity <- round(metadata_content$density, 2)
+        }
+        if (!is.null(metadata_content$pulse_density)) {
+          new_props$pulsedensity <- round(metadata_content$pulse_density, 2)
+        }
       }
 
       # Statistics array

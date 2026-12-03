@@ -83,6 +83,21 @@ test_that("raw_to_processed() succeeds deterministically with density-dependent 
   expect_equal(length(pointcloud_files), length(sample_las_files()))
   expect_equal(length(overview_files), length(sample_las_files()))
   expect_equal(length(vpc_files), length(sample_las_files()))
+
+  # densities from lasR::summarise() (lasR >= 0.22) must survive as decimals
+  # (regression: save_summary() used to coerce every numeric scalar to integer)
+  summary_out <- list.files(file.path(out_dir, "logfiles"), pattern = "\\.json$", recursive = TRUE, full.names = TRUE)
+  summary_out <- summary_out[grepl("/files_out/", summary_out)]
+  expect_length(summary_out, length(sample_las_files()))
+  s <- yyjsonr::read_json_file(summary_out[1])
+  expect_true(is.double(s$density) && s$density > 0)
+  expect_true(is.double(s$pulse_density) && s$pulse_density > 0)
+  expect_true(is.integer(s$npoints))
+
+  vpc <- yyjsonr::read_json_file(file.path(out_dir, "metadata", vpc_files[1]))
+  props <- vpc$features$properties[[1]]
+  expect_equal(props$`pc:density`, round(s$density, 2))
+  expect_equal(props$`pc:pulse_density`, round(s$pulse_density, 2))
 })
 
 test_that("raw_to_processed() writes the NWFVA directory tree when standard = 'nwfva'", {

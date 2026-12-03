@@ -19,7 +19,7 @@ Imports:
     glue,
     grDevices,
     httpuv,
-    lasR (>= 0.21.0),
+    lasR (>= 0.22.0),
     lidR,
     lubridate,
     mapview,

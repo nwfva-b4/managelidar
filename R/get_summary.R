@@ -7,6 +7,7 @@
 #' * Histograms (`i_histogram`, `z_histogram`) if `iwbin` and `zwbin` are greater than 0
 #' * Point counts and classifications (`npoints`, `nsingle`, `nwithheld`, `nsynthetic`, `npoints_per_return`, `npoints_per_class`)
 #' * Coordinate system (`epsg`)
+#' * Coverage area and point/pulse density (`area`, `density`, `pulse_density`)
 #'
 #' Results can optionally be saved as JSON files per LASfile.
 #'
@@ -41,6 +42,11 @@
 #'   \item{z_histogram}{Elevation histogram (if `zwbin > 0`)}
 #'   \item{i_histogram}{Intensity histogram (if `iwbin > 0`)}
 #'   \item{epsg}{EPSG code of the LASfile CRS}
+#'   \item{area}{Area of the processed bounding box (units of CRS^2). With `sample_based = TRUE`
+#'     on non-COPC files this is the area of the sampled circle.}
+#'   \item{density}{Point density (`npoints / area`). `NA` for COPC files with
+#'     `sample_based = TRUE`, since only a subsample of points is read.}
+#'   \item{pulse_density}{Pulse density (first returns / `area`)}
 #'   \item{metrics}{List of calculated summary metrics, e.g., min, median, max for time, intensity, and elevation}
 #' }
 #'
@@ -104,7 +110,7 @@ get_summary <- function(
         # ---- Reader selection ----
         reader <- if (sample_based) {
           if (endsWith(file, ".copc.laz")) {
-            lasR::reader(copc_depth = 1)
+            lasR::reader(depth = 1)
           } else {
             header <- lidR::readLASheader(file)
             xc <- (header$`Min X` + header$`Max X`) / 2
@@ -121,6 +127,12 @@ get_summary <- function(
 
         # ---- Cleanup ----
         ans$crs <- NULL
+        # COPC depth-1 sampling reads only a subsample of the points over the full extent,
+        # so lasR's density/pulse_density would not reflect the real density
+        if (sample_based && endsWith(file, ".copc.laz")) {
+          ans$density <- NA_real_
+          ans$pulse_density <- NA_real_
+        }
         ans <- lapply(ans, function(x) if (is.atomic(x) && !is.null(names(x))) as.list(x) else x)
 
         # ---- Write JSON ----

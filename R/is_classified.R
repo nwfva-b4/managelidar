@@ -61,7 +61,7 @@ is_classified <- function(path, sample_based = TRUE, full.names = FALSE, add_cla
         # ---- Reader selection ----
         reader <- if (sample_based) {
           if (endsWith(file, ".copc.laz")) {
-            lasR::reader(copc_depth = 1)
+            lasR::reader(depth = 1)
           } else {
             header <- lidR::readLASheader(file)
             xc <- (header$`Min X` + header$`Max X`) / 2

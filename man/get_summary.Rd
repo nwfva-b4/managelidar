@@ -43,6 +43,11 @@ If \code{out_dir} is not set, returns a named list, one element per LASfile. Eac
 \item{z_histogram}{Elevation histogram (if \code{zwbin > 0})}
 \item{i_histogram}{Intensity histogram (if \code{iwbin > 0})}
 \item{epsg}{EPSG code of the LASfile CRS}
+\item{area}{Area of the processed bounding box (units of CRS^2). With \code{sample_based = TRUE}
+on non-COPC files this is the area of the sampled circle.}
+\item{density}{Point density (\code{npoints / area}). \code{NA} for COPC files with
+\code{sample_based = TRUE}, since only a subsample of points is read.}
+\item{pulse_density}{Pulse density (first returns / \code{area})}
 \item{metrics}{List of calculated summary metrics, e.g., min, median, max for time, intensity, and elevation}
 }
 
@@ -57,6 +62,7 @@ If \code{out_dir} is set, the function returns \code{NULL} invisibly after writi
 \item Histograms (\code{i_histogram}, \code{z_histogram}) if \code{iwbin} and \code{zwbin} are greater than 0
 \item Point counts and classifications (\code{npoints}, \code{nsingle}, \code{nwithheld}, \code{nsynthetic}, \code{npoints_per_return}, \code{npoints_per_class})
 \item Coordinate system (\code{epsg})
+\item Coverage area and point/pulse density (\code{area}, \code{density}, \code{pulse_density})
 }
 }
 \details{
