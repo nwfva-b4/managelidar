@@ -205,8 +205,7 @@ get_temporal_extent <- function(path, per_file = TRUE, full.names = FALSE,
   # Adjust to reference year if requested (before calculating extent)
   if (return_referenceyear) {
     dates <- dates |>
-      dplyr::mutate(date = lubridate::year(date) +
-        dplyr::if_else(lubridate::month(date) %in% c(11, 12), 1, 0))
+      dplyr::mutate(date = reference_year(date))
   }
 
   # Calculate overall temporal extent

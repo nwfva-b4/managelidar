@@ -104,7 +104,8 @@
 #' convention (`{region}_{platform}_{year}_{campaign}_{product}_{x}_{y}.laz`).
 #'
 #' The year is extracted from median GPS time to avoid errors from individual
-#' erroneous points. Region can be specified or auto-detected from input filenames.
+#' erroneous points. It is the reference year: acquisitions in November and
+#' December are assigned to the following year. Region can be specified or auto-detected from input filenames.
 #'
 #' **Performance:**
 #' Processing runs in parallel (via mirai) when 20+ files are detected, using
@@ -340,7 +341,8 @@ raw_to_processed <- function(path,
       # GPS time is seconds since 1980-01-06 00:00:00 UTC
       gps_epoch <- as.POSIXct("1980-01-06 00:00:00", tz = "UTC")
       date <- gps_epoch + summary_original$metrics$t_median + LAS_ADJUSTED_GPSTIME_OFFSET
-      year_from_median <- format(date, "%Y")
+      # same reference-year rule as the initial filename (Nov/Dec -> next year)
+      year_from_median <- as.character(reference_year(date))
 
       if (year_from_median != comp$year) {
         stale_dirs <- if (standard == "nwfva") c(dir_pointcloud, dir_overviews, dir_vpc) else NULL

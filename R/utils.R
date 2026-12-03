@@ -119,6 +119,21 @@ exec_write_vpc <- function(las_files, epsg = 25832L, use_gpstime = TRUE, absolut
 LAS_ADJUSTED_GPSTIME_OFFSET <- 1e9
 
 
+#' Reference year of an acquisition date
+#'
+#' Acquisitions in November and December are assigned to the following year
+#' (e.g. leaf-off season 2024/25 -> 2025). This is the year used in
+#' filenames (see [check_names()]).
+#'
+#' @param date Date or POSIXct vector.
+#'
+#' @return Numeric vector of reference years.
+#' @keywords internal
+reference_year <- function(date) {
+  lubridate::year(date) + ifelse(lubridate::month(date) %in% c(11, 12), 1, 0)
+}
+
+
 #' Parse a single processing-log JSON file into a data.frame of file entries
 #'
 #' @param log_file Character. Path to one `processing_log_*.json` file.

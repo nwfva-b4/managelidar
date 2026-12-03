@@ -65,3 +65,11 @@ test_that("prune_empty_dirs() is a no-op when a file is still present (e.g. a lo
   prune_empty_dirs(leaf, stop_at)
   expect_false(fs::dir_exists(fs::path(stop_at, "2023")))
 })
+
+test_that("reference_year() assigns November/December to the following year", {
+  dates <- as.Date(c("2024-01-15", "2024-10-31", "2024-11-01", "2024-12-31"))
+  expect_equal(reference_year(dates), c(2024, 2024, 2025, 2025))
+
+  # also works on POSIXct, as used for the median GPS time in raw_to_processed()
+  expect_equal(reference_year(as.POSIXct("2024-11-20 10:00:00", tz = "UTC")), 2025)
+})

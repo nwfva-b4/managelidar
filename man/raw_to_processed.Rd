@@ -144,7 +144,8 @@ Output files follow either the German AdV naming convention
 convention (\verb{\{region\}_\{platform\}_\{year\}_\{campaign\}_\{product\}_\{x\}_\{y\}.laz}).
 
 The year is extracted from median GPS time to avoid errors from individual
-erroneous points. Region can be specified or auto-detected from input filenames.
+erroneous points. It is the reference year: acquisitions in November and
+December are assigned to the following year. Region can be specified or auto-detected from input filenames.
 
 \strong{Performance:}
 Processing runs in parallel (via mirai) when 20+ files are detected, using
