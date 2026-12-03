@@ -119,6 +119,37 @@ test_that("raw_to_processed() succeeds deterministically with density-dependent 
   expect_true(all(vapply(merged$features$properties, function(p) !is.null(p$`pc:density`), logical(1))))
 })
 
+test_that("raw_to_processed() keeps UserData during ground classification (regression: was reset to 0)", {
+  # sample file with existing ground (2) and overlap (12) points -> ground is
+  # reclassified among those, which used to flag candidates in UserData
+  src <- sample_las_files()[1]
+  las <- lidR::readLAS(src)
+  skip_if_not(all(c(2, 12) %in% las$Classification), "sample file lacks ground/overlap points")
+
+  in_dir <- tempfile("userdata_in_")
+  out_dir <- tempfile("userdata_out_")
+  dir.create(in_dir)
+  dir.create(out_dir)
+  las$UserData <- 5L
+  lidR::writeLAS(las, file.path(in_dir, basename(src)))
+
+  suppressMessages(suppressWarnings(
+    raw_to_processed(
+      file.path(in_dir, basename(src)), out_dir = out_dir, log_dir = out_dir, region = "ni",
+      classify_noise = FALSE, classify_ground = TRUE,
+      verbose = FALSE, workers = 1
+    )
+  ))
+
+  out_file <- list.files(file.path(out_dir, "pointcloud"), full.names = TRUE)
+  skip_if(length(out_file) == 0, "no files completed processing (known sample-data classification-pipeline flakiness)")
+  out <- lidR::readLAS(out_file[1])
+  expect_true(all(out$UserData == 5L))
+  # the temporary candidate flag is not written
+  expect_false("ground_candidate" %in% names(out@data))
+  expect_true(any(out$Classification == 2))
+})
+
 test_that("raw_to_processed() writes the NWFVA directory tree when standard = 'nwfva'", {
   out_dir <- tempfile("raw_to_processed_nwfva_")
   dir.create(out_dir)

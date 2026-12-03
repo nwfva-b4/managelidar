@@ -584,14 +584,16 @@ raw_to_processed <- function(path,
           (!classification_likely_legacy && (12 %in% names(class_counts_original)))
       ) {
         # we want to apply ground classification on all existing ground points and all overlap points (which are not noise)
-        # since there is no option for OR filter (we can only filter for points which are Class 2 AND Overlap) we make use of temporary UserData
-        ground_classification <- lasR::classify_with_ptd(filter = c("UserData == 99", "Classification %out% 7 18"))
+        # since there is no OR filter, candidates are flagged in a temporary attribute (removed again before writing,
+        # so original UserData is kept)
+        ground_classification <- lasR::classify_with_ptd(filter = c("ground_candidate == 1", "Classification %out% 7 18"))
 
         pipeline <- pipeline +
-          lasR::edit_attribute(filter = c("Overlap == 1"), attribute = "UserData", value = 99) +
-          lasR::edit_attribute(filter = c("Classification == 2"), attribute = "UserData", value = 99) +
+          lasR::add_extrabytes("uchar", "ground_candidate", "temporary ground classification candidate") +
+          lasR::edit_attribute(filter = c("Overlap == 1"), attribute = "ground_candidate", value = 1) +
+          lasR::edit_attribute(filter = c("Classification == 2"), attribute = "ground_candidate", value = 1) +
           ground_classification +
-          lasR::edit_attribute(filter = c("UserData == 99"), attribute = "UserData", value = 0)
+          lasR::remove_attribute("ground_candidate")
       }
     }
 
