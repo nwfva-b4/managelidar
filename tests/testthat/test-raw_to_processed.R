@@ -170,3 +170,29 @@ test_that("read_log_entries()/processed_inputs_from_logs() correctly identify al
   processed <- processed_inputs_from_logs(log_dir)
   expect_equal(processed, input_path)
 })
+
+test_that("read_log_entries() combines logs with different columns (regression: rbind() errored)", {
+  log_dir <- tempfile("logs_mixed_")
+  dir.create(log_dir)
+
+  # log of a run where all files succeeded (no `error` column)
+  yyjsonr::write_json_file(
+    list(files = list(list(input = "a.laz", output = "a_out.laz", status = "success", size_in = 1L, size_out = 1L, duration_seconds = 1.5))),
+    file.path(log_dir, "processing_log_1.json"),
+    auto_unbox = TRUE
+  )
+  # log of a run with a failed file (has `error`, lacks `duration_seconds`)
+  yyjsonr::write_json_file(
+    list(files = list(list(input = "b.laz", output = NA_character_, status = "failed", error = "boom"))),
+    file.path(log_dir, "processing_log_2.json"),
+    auto_unbox = TRUE
+  )
+
+  entries <- read_log_entries(log_dir)
+  expect_s3_class(entries, "data.frame")
+  expect_equal(nrow(entries), 2)
+  expect_equal(names(entries), c("input", "output", "status", "size_in", "size_out"))
+  expect_equal(entries$status, c("success", "failed"))
+  expect_true(is.na(entries$output[2]))
+  expect_equal(processed_inputs_from_logs(log_dir), normalizePath("a.laz", winslash = "/", mustWork = FALSE))
+})

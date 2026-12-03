@@ -132,32 +132,39 @@ read_log_file_entries <- function(log_file) {
     return(NULL)
   }
 
-  files_df <- if (is.data.frame(log$files)) {
-    log$files
-  } else {
-    # fallback: coerce list of lists to data frame
-    do.call(rbind, lapply(Filter(is.list, log$files), function(f) {
-      data.frame(
-        input = f$input %||% NA_character_,
-        output = f$output %||% NA_character_,
-        status = f$status %||% NA_character_,
-        size_in = f$size_in %||% NA_integer_,
-        size_out = f$size_out %||% NA_integer_,
-        stringsAsFactors = FALSE
-      )
-    }))
-  }
-
-  if (is.null(files_df) || nrow(files_df) == 0L) {
+  files <- log$files
+  n <- if (is.data.frame(files)) nrow(files) else length(files)
+  if (n == 0L) {
     return(NULL)
   }
 
-  # ensure expected columns exist even if a log predates one of them
-  for (col in c("output", "size_in", "size_out")) {
-    if (is.null(files_df[[col]])) files_df[[col]] <- NA
+  # yyjsonr returns either a data.frame or a list of entries, and a column
+  # that is null in every entry (e.g. `output` for failed files) comes back
+  # as a list column. Extract each field per entry and coerce it to a fixed
+  # type, so logs from different runs can always be combined.
+  get_field <- function(name, cast, na) {
+    values <- if (is.data.frame(files)) {
+      files[[name]]
+    } else {
+      lapply(files, function(f) if (is.list(f)) f[[name]] else NULL)
+    }
+    if (is.null(values)) {
+      return(rep(na, n))
+    }
+    vapply(seq_len(n), function(i) {
+      v <- values[[i]]
+      if (is.null(v) || length(v) == 0L || is.na(v[[1]])) na else cast(v[[1]])
+    }, na)
   }
 
-  files_df
+  data.frame(
+    input = get_field("input", as.character, NA_character_),
+    output = get_field("output", as.character, NA_character_),
+    status = get_field("status", as.character, NA_character_),
+    size_in = get_field("size_in", as.numeric, NA_real_),
+    size_out = get_field("size_out", as.numeric, NA_real_),
+    stringsAsFactors = FALSE
+  )
 }
 
 
@@ -180,7 +187,8 @@ read_log_entries <- function(log_dir) {
     return(NULL)
   }
 
-  do.call(rbind, entries)
+  # every entry has the same columns and types (see read_log_file_entries())
+  do.call(rbind, unname(entries))
 }
 
 
