@@ -27,7 +27,7 @@
 #'
 #' @examples
 #' folder <- system.file("extdata", package = "managelidar")
-#' las_files <- list.files(folder, full.names = TRUE, pattern = "*20240327.laz")
+#' las_files <- fs::dir_ls(folder, glob = "*20240327.laz")
 #' las_files |> get_spatial_extent()
 #'
 get_spatial_extent <- function(path, per_file = TRUE, full.names = FALSE, as_sf = FALSE, verbose = TRUE) {

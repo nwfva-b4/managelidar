@@ -23,7 +23,7 @@
 #'
 #' @examples
 #' folder <- system.file("extdata", package = "managelidar")
-#' las_files <- list.files(folder, full.names = TRUE, pattern = "*20240327.laz")
+#' las_files <- fs::dir_ls(folder, glob = "*20240327.laz")
 #' las_files |> write_gpkg()
 #'
 write_gpkg <- function(path, out_file = tempfile(fileext = ".gpkg"), overwrite = FALSE, crs = 25832, metrics = NULL) {

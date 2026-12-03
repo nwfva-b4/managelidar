@@ -34,7 +34,7 @@
 #'
 #' @examples
 #' folder <- system.file("extdata", package = "managelidar")
-#' las_files <- list.files(folder, full.names = TRUE, pattern = "*.laz")
+#' las_files <- fs::dir_ls(folder, glob = "*.laz")
 #'
 #' # Filter by single day (all features from that day)
 #' vpc <- las_files |> filter_temporal("2024-03-27")

@@ -27,8 +27,8 @@
 #'
 #' @examples
 #' folder <- system.file("extdata", package = "managelidar")
-#' las_files <- list.files(folder, full.names = TRUE, pattern = "*20240327.laz")
-#' las_file <- list.files(folder, full.names = TRUE, pattern = "*20230904.laz")
+#' las_files <- fs::dir_ls(folder, glob = "*20240327.laz")
+#' las_file <- fs::dir_ls(folder, glob = "*20230904.laz")
 #' get_intersection(las_files, las_file)
 get_intersection <- function(path1, path2, mode = "intersects", as_sf = FALSE, full.names = FALSE) {
   # ------------------------------------------------------------------

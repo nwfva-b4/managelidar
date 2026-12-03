@@ -60,7 +60,7 @@ snapped to handle minor inaccuracies.
 }
 \examples{
 folder <- system.file("extdata", package = "managelidar")
-las_files <- list.files(folder, full.names = TRUE, pattern = "*.laz")
+las_files <- fs::dir_ls(folder, glob = "*.laz")
 
 las_files |> is_multitemporal(tolerance = 10)
 

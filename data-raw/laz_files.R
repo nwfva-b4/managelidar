@@ -28,5 +28,5 @@ lasR::exec(pipeline, on = f2023)
 
 # create sample vpc
 vpc_path <- file.path("inst/extdata", "sample.vpc")
-las_files <- list.files("inst/extdata", full.names = T, pattern = "*20240327.laz")
+las_files <- fs::dir_ls("inst/extdata", glob = "*20240327.laz")
 lasR::exec(lasR::write_vpc(vpc_path, use_gpstime = TRUE), on = las_files)
