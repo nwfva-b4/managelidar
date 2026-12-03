@@ -28,7 +28,7 @@ A \code{data.frame} with columns:
 \describe{
 \item{file}{Filename of the LASfile.}
 \item{classified}{Logical indicating whether classified points
-(class > 0) are present.}
+(class > 0) are present. \code{NA} if the file contains no points.}
 \item{classes}{(Optional) List column of detected class codes.}
 }
 }
@@ -44,6 +44,9 @@ To reduce I/O overhead, only a \emph{subset} of points is sampled:
 around the spatial center of the file.
 \item For COPC files, only the first two hierarchy levels (0,1) are read.
 }
+
+If the sample contains no points (e.g. the file center lies in a water body
+or data gap), the entire file is read instead.
 
 As a result, classification status is inferred from the sampled points
 and may not reflect the full contents of the file. To determine if a LASfile is

@@ -61,6 +61,29 @@ test_that("is_classified() detects classified point clouds", {
   expect_true(is.logical(result$classified))
 })
 
+test_that("is_classified() falls back to the entire file if the sample circle is empty", {
+  # remove all points around the tile center so the 10 m sample circle is empty,
+  # while the bounding box (and thus the center) stays the same
+  f <- sample_las_files()[1]
+  h <- lidR::readLASheader(f)
+  xc <- (h$`Min X` + h$`Max X`) / 2
+  yc <- (h$`Min Y` + h$`Max Y`) / 2
+  hole_file <- tempfile(fileext = ".laz")
+  invisible(lasR::exec(
+    lasR::delete_points(filter = c(
+      sprintf("X %%between%% %f %f", xc - 50, xc + 50),
+      sprintf("Y %%between%% %f %f", yc - 50, yc + 50)
+    )) + lasR::write_las(hole_file),
+    on = f
+  ))
+  sample <- lasR::exec(lasR::reader_circles(xc, yc, 10) + lasR::summarise(), on = hole_file)
+  expect_equal(sample$npoints, 0) # precondition: sample is empty
+
+  result <- is_classified(hole_file, add_classes = TRUE)
+  expect_equal(result$classified, is_classified(f, sample_based = FALSE)$classified)
+  expect_true(length(result$classes[[1]]) > 0)
+})
+
 test_that("is_indexed() reports spatial indexing status", {
   result <- is_indexed(sample_las_files())
   expect_s3_class(result, "data.frame")

@@ -10,6 +10,9 @@
 #'   around the spatial center of the file.
 #' * For COPC files, only the first two hierarchy levels (0,1) are read.
 #'
+#' If the sample contains no points (e.g. the file center lies in a water body
+#' or data gap), the entire file is read instead.
+#'
 #' As a result, classification status is inferred from the sampled points
 #' and may not reflect the full contents of the file. To determine if a LASfile is
 #' classified this is usually sufficient, but to get class abundances consider using
@@ -27,7 +30,7 @@
 #' \describe{
 #'   \item{file}{Filename of the LASfile.}
 #'   \item{classified}{Logical indicating whether classified points
-#'   (class > 0) are present.}
+#'   (class > 0) are present. `NA` if the file contains no points.}
 #'   \item{classes}{(Optional) List column of detected class codes.}
 #' }
 #'
@@ -76,8 +79,15 @@ is_classified <- function(path, sample_based = TRUE, full.names = FALSE, add_cla
         pipeline <- reader + lasR::summarise()
         ans <- lasR::exec(pipeline, on = file, with = list(ncores = 1))
 
-        # check if all points are 0
-        classified <- !(all(names(ans$npoints_per_class) == "0") && length(names(ans$npoints_per_class)) == 1)
+        # the sample circle can be empty (e.g. tile center in a water body);
+        # fall back to reading the entire file in that case
+        if (sample_based && ans$npoints == 0) {
+          ans <- lasR::exec(lasR::reader() + lasR::summarise(), on = file, with = list(ncores = 1))
+        }
+
+        # classified unless all points are class 0; NA if there are no points
+        classes <- names(ans$npoints_per_class)
+        classified <- if (ans$npoints == 0) NA else !identical(classes, "0")
 
         # adjust filenames
         if (!full.names) file <- basename(file)
