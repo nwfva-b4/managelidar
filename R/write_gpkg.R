@@ -114,8 +114,18 @@ write_gpkg <- function(path, out_file = tempfile(fileext = ".gpkg"), overwrite =
     # Normalize names to match VPC id
     names(summary) <- fs::path_ext_remove(names(summary))
 
+    # files whose points could not be read keep NA metrics instead of
+    # failing the whole export
+    failed <- vapply(summary, function(x) !is.null(x$error), logical(1))
+    if (any(failed)) {
+      cli::cli_warn(c(
+        "Metrics could not be computed for {sum(failed)} file{?s}; their metric columns are NA:",
+        stats::setNames(utils::head(names(summary)[failed], 5), rep("*", min(5, sum(failed))))
+      ))
+    }
+
     # convert to data frame
-    summary_df <- purrr::map_dfr(names(summary), function(id) {
+    summary_df <- purrr::map_dfr(names(summary)[!failed], function(id) {
       x <- summary[[id]]
 
       out <- data.frame(
@@ -134,7 +144,9 @@ write_gpkg <- function(path, out_file = tempfile(fileext = ".gpkg"), overwrite =
       out
     })
 
-    vpc_sf <- dplyr::left_join(vpc_sf, summary_df, by = "id")
+    if (nrow(summary_df) > 0) {
+      vpc_sf <- dplyr::left_join(vpc_sf, summary_df, by = "id")
+    }
 
 
     # Convert temporal metrics t_* (GPS seconds) to POSIXct
