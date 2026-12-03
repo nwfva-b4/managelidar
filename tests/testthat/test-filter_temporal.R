@@ -22,3 +22,23 @@ test_that("normalize_temporal_range()/parse_datetime_input() dedup is behavior-p
 test_that("parse_datetime_input() rejects unparseable strings with a cli error", {
   expect_error(parse_datetime_input("not-a-date"), class = "rlang_error")
 })
+
+test_that("is_week_second_date() flags the 2011-09 GPS week-seconds artifact", {
+  expect_equal(
+    is_week_second_date(c("2011-09-13", "2011-09-14T00:00:00Z", "2011-09-21", "2011-09-22", NA)),
+    c(FALSE, TRUE, TRUE, FALSE, FALSE)
+  )
+  expect_true(is_week_second_date(as.Date("2011-09-17")))
+})
+
+test_that("filter_temporal() warns about dates from wrong GPS time encoding", {
+  vpc <- resolve_vpc(sample_las_files()[1:2])
+  vpc$features$properties[[1]]$datetime <- "2011-09-15T00:00:00Z"
+
+  expect_warning(
+    filter_temporal(vpc, "2011", verbose = FALSE),
+    "wrong GPS time encoding"
+  )
+  # no warning for regular dates
+  expect_no_warning(filter_temporal(resolve_vpc(sample_las_files()[1:2]), "2024", verbose = FALSE))
+})

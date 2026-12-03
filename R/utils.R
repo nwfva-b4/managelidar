@@ -134,6 +134,45 @@ reference_year <- function(date) {
 }
 
 
+#' Detect dates caused by wrong GPS time encoding
+#'
+#' Some files set the "GPS Time Type" bit in the header although their point
+#' timestamps are GPS week seconds (0-604800). Decoded as adjusted standard
+#' GPS time, these always fall into one week, 2011-09-14 to 2011-09-21.
+#'
+#' @param date Date, POSIXct or ISO 8601 character vector.
+#'
+#' @return Logical vector, `TRUE` for dates in that week (`FALSE` for `NA`).
+#' @keywords internal
+is_week_second_date <- function(date) {
+  date <- as.Date(substr(as.character(date), 1, 10))
+  !is.na(date) & date >= as.Date("2011-09-14") & date <= as.Date("2011-09-21")
+}
+
+
+#' Warn about dates caused by wrong GPS time encoding
+#'
+#' Used by functions that take dates from a VPC's `datetime` as is, see
+#' [is_week_second_date()].
+#'
+#' @param date Vector of dates.
+#' @param files Character vector of filenames (same length as `date`).
+#'
+#' @return `NULL`, invisibly. Called for the warning.
+#' @keywords internal
+warn_week_second_dates <- function(date, files) {
+  suspicious <- is_week_second_date(date)
+  if (any(suspicious)) {
+    cli::cli_warn(c(
+      "{sum(suspicious)} file{?s} {?has/have} a date in 2011-09-14 to 2011-09-21, likely caused by wrong GPS time encoding (week seconds):",
+      stats::setNames(utils::head(basename(files[suspicious]), 5), rep("*", min(5, sum(suspicious)))),
+      "i" = "Use {.fn get_temporal_extent} for corrected dates, or process the files with {.fn raw_to_processed}."
+    ))
+  }
+  invisible(NULL)
+}
+
+
 #' Parse a single processing-log JSON file into a data.frame of file entries
 #'
 #' @param log_file Character. Path to one `processing_log_*.json` file.

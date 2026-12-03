@@ -34,6 +34,13 @@ Returns NULL invisibly if no features match the filter.
 \description{
 Filter point cloud files by temporal extent
 }
+\details{
+Dates are taken from the VPC \code{datetime} as is (for raw files: GPS time of
+the first point, or the header date). VPCs written by
+\code{\link{raw_to_processed}} contain the corrected acquisition date. A
+warning is given for dates caused by wrong GPS time encoding (2011-09-14 to
+2011-09-21); \code{\link{get_temporal_extent}} corrects these.
+}
 \examples{
 folder <- system.file("extdata", package = "managelidar")
 las_files <- list.files(folder, full.names = TRUE, pattern = "*.laz")

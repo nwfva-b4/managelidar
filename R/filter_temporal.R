@@ -20,6 +20,13 @@
 #' @return A VPC object (list) containing only features within the temporal range.
 #'   Returns NULL invisibly if no features match the filter.
 #'
+#' @details
+#' Dates are taken from the VPC `datetime` as is (for raw files: GPS time of
+#' the first point, or the header date). VPCs written by
+#' \code{\link{raw_to_processed}} contain the corrected acquisition date. A
+#' warning is given for dates caused by wrong GPS time encoding (2011-09-14 to
+#' 2011-09-21); \code{\link{get_temporal_extent}} corrects these.
+#'
 #' @export
 #'
 #' @seealso  \code{\link{filter_earliest}}, \code{\link{filter_latest}}, \code{\link{filter_spatial}},
@@ -85,6 +92,10 @@ filter_temporal <- function(path, start, end = NULL, verbose = TRUE) {
 
   # Parse feature datetimes
   feature_times_parsed <- as.POSIXct(feature_times, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+
+  # dates are taken from the VPC as is; flag ones that are certainly wrong
+  hrefs <- vapply(vpc$features$assets, function(x) x$data$href %||% NA_character_, character(1))
+  warn_week_second_dates(feature_times_parsed, hrefs)
 
   # Filter features within temporal range
   keep <- !is.na(feature_times_parsed) &

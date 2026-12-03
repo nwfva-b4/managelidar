@@ -335,12 +335,18 @@ raw_to_processed <- function(path,
 
     seconds_per_week <- 604800L
 
+    # acquisition date written to the VPC `datetime`: from naming (first
+    # point GPS time / CSV / header), replaced by the median GPS time below
+    acquisition_date <- as.Date(comp$date)
+
     # Try to get year from median GPS time
     if (!is.null(summary_original$metrics$t_median) &&
       summary_original$metrics$t_median > seconds_per_week) {
       # GPS time is seconds since 1980-01-06 00:00:00 UTC
       gps_epoch <- as.POSIXct("1980-01-06 00:00:00", tz = "UTC")
       date <- gps_epoch + summary_original$metrics$t_median + LAS_ADJUSTED_GPSTIME_OFFSET
+      acquisition_date <- as.Date(date)
+      date_source <- "gpstime_median"
       # same reference-year rule as the initial filename (Nov/Dec -> next year)
       year_from_median <- as.character(reference_year(date))
 
@@ -349,7 +355,6 @@ raw_to_processed <- function(path,
 
         comp$year <- year_from_median
         generated_filename <- fs::path_ext_remove(build_filename(comp$year))
-        date_source <- "gpstime_median"
 
         if (standard == "nwfva") {
           dir_pointcloud <- fs::dir_create(nwfva_output_dir(out_dir, comp$region, platform, comp$year, campaign, product, "pointcloud"))
@@ -795,6 +800,11 @@ raw_to_processed <- function(path,
 
       # Merge with existing properties
       current_props <- vpc$features$properties[[1]]
+      # replace lasR's datetime (GPS time of the first point, or header date)
+      # with the corrected acquisition date also used for the filename year
+      if (!is.na(acquisition_date)) {
+        current_props$datetime <- format(acquisition_date, "%Y-%m-%dT00:00:00Z")
+      }
       vpc$features$properties[[1]] <- c(current_props, new_props)
     }
 

@@ -15,7 +15,8 @@
 #'   contain a valid CRS.
 #'
 #' @return A list with `files`, `zone`, `minx`/`miny`/`maxx`/`maxy`,
-#'   `tilesize`, `region`, `year`, `date_source`, `ext_suffix` - one value per
+#'   `tilesize`, `region`, `date` (acquisition date), `year` (reference year,
+#'   see [reference_year()]), `date_source`, `ext_suffix` - one value per
 #'   file (recycled for scalar inputs like an explicit `region`).
 #' @keywords internal
 resolve_naming_components <- function(vpc, region = NULL, from_csv = NULL, epsg = 25832L) {
@@ -61,23 +62,24 @@ resolve_naming_components <- function(vpc, region = NULL, from_csv = NULL, epsg 
   }
 
   # ------------------------------------------------------------------
-  # Determine year
+  # Determine acquisition date and (reference) year
   # ------------------------------------------------------------------
   temporal_data <- get_temporal_extent(
     vpc,
     per_file = TRUE,
     full.names = TRUE,
     from_csv = from_csv,
-    return_referenceyear = TRUE,
+    return_referenceyear = FALSE,
     fix_false_gpstime = TRUE,
     epsg = epsg,
     verbose = FALSE
   )
 
-  # Match years to files
-  year <- temporal_data$date[match(files, temporal_data$filename)]
-  year <- as.character(year)
-  date_source <- temporal_data$date_source[match(files, temporal_data$filename)]
+  # Match dates to files
+  idx <- match(files, temporal_data$filename)
+  date <- temporal_data$date[idx]
+  year <- as.character(reference_year(date))
+  date_source <- temporal_data$date_source[idx]
 
   list(
     files = files,
@@ -85,6 +87,7 @@ resolve_naming_components <- function(vpc, region = NULL, from_csv = NULL, epsg 
     minx = minx, miny = miny, maxx = maxx, maxy = maxy,
     tilesize = tilesize,
     region = region,
+    date = date,
     year = year,
     date_source = date_source,
     ext_suffix = tools::file_ext(files)

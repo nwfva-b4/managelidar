@@ -20,7 +20,8 @@ contain a valid CRS.}
 }
 \value{
 A list with \code{files}, \code{zone}, \code{minx}/\code{miny}/\code{maxx}/\code{maxy},
-\code{tilesize}, \code{region}, \code{year}, \code{date_source}, \code{ext_suffix} - one value per
+\code{tilesize}, \code{region}, \code{date} (acquisition date), \code{year} (reference year,
+see \code{\link[=reference_year]{reference_year()}}), \code{date_source}, \code{ext_suffix} - one value per
 file (recycled for scalar inputs like an explicit \code{region}).
 }
 \description{

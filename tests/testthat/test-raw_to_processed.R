@@ -105,6 +105,13 @@ test_that("raw_to_processed() succeeds deterministically with density-dependent 
   expect_equal(z$median, round(s$metrics$z_median, 2))
   expect_null(z$mean)
 
+  # datetime is the acquisition date from the median GPS time, not lasR's
+  # first-point date
+  gps_epoch <- as.POSIXct("1980-01-06 00:00:00", tz = "UTC")
+  median_date <- as.Date(gps_epoch + s$metrics$t_median + LAS_ADJUSTED_GPSTIME_OFFSET)
+  expect_equal(props$datetime, format(median_date, "%Y-%m-%dT00:00:00Z"))
+  expect_equal(props$date_source, "gpstime_median")
+
   # replacement for the deprecated create_vpc_enriched(): merging the per-file
   # VPCs gives a collection VPC that keeps all metadata
   merged <- suppressMessages(merge_vpcs(file.path(out_dir, "metadata", vpc_files)))

@@ -49,6 +49,12 @@ optionally snaps coordinates to a regular grid, and groups observations by spati
 When \code{entire_tiles = TRUE}, only tiles that are 1000x1000 m and
 aligned to a 1000 m grid are included in the analysis.
 
+Dates are taken from the VPC \code{datetime} as is (for raw files: GPS time of
+the first point, or the header date). VPCs written by
+\code{\link{raw_to_processed}} contain the corrected acquisition date. A
+warning is given for dates caused by wrong GPS time encoding (2011-09-14 to
+2011-09-21); \code{\link{get_temporal_extent}} corrects these.
+
 When \code{tolerance > 0}, coordinates within that distance of a grid line are
 snapped to handle minor inaccuracies.
 }

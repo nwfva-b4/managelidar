@@ -136,10 +136,7 @@ get_temporal_extent <- function(path, per_file = TRUE, full.names = FALSE,
   # adjusted standard GPS time. When decoded as GPS time this always yields dates
   # in the narrow window 2011-09-14 to 2011-09-21 (one GPS week).
   if (fix_false_gpstime && nrow(dates_gpstime_true) > 0) {
-    suspicious_range <- as.Date(c("2011-09-14", "2011-09-21"))
-    is_suspicious <- !is.na(dates_gpstime_true$date) &
-      dates_gpstime_true$date >= suspicious_range[1] &
-      dates_gpstime_true$date <= suspicious_range[2]
+    is_suspicious <- is_week_second_date(dates_gpstime_true$date)
 
     if (any(is_suspicious)) {
       if (verbose) {
