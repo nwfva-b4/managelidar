@@ -1,0 +1,13 @@
+de_states.gpkg - Federal state boundaries of Germany
+
+Source:
+  Verwaltungsgebiete 1:2 500 000 (VG2500), Stand 01.01.2026, layer vg2500_lan
+  © BKG (2026) dl-de/by-2-0 (https://www.bkg.bund.de, https://www.govdata.de/dl-de/by-2-0)
+  Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf
+
+Changes (Veraenderungshinweis):
+  Land areas and coastal waters of each federal state were merged into one
+  polygon per state; attributes were reduced to ARS, name and a two-letter
+  state code. Created by data-raw/de_states.R.
+
+Used by managelidar to detect the region code of LASfiles (see detect_region()).

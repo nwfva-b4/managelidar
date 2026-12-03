@@ -16,8 +16,9 @@ detect_region(ext, effective_crs)
 Character vector of two-letter region codes (\code{"de"} where no state matches).
 }
 \description{
-Downloads (and caches for the session via \code{options(managelidar.states_sf=)})
-German federal state boundaries, then intersects each tile's centroid
-against them to find its two-letter state code.
+Intersects each tile's centroid with German federal state boundaries
+shipped with the package (\code{inst/extdata/de_states.gpkg}, derived from
+VG2500, © BKG (2026) dl-de/by-2-0, see \code{inst/extdata/de_states.txt}) to find
+its two-letter state code. Works offline; boundaries include coastal waters.
 }
 \keyword{internal}

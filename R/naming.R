@@ -94,9 +94,10 @@ resolve_naming_components <- function(vpc, region = NULL, from_csv = NULL, epsg 
 
 #' Auto-detect region (German federal state) from tile centroids
 #'
-#' Downloads (and caches for the session via `options(managelidar.states_sf=)`)
-#' German federal state boundaries, then intersects each tile's centroid
-#' against them to find its two-letter state code.
+#' Intersects each tile's centroid with German federal state boundaries
+#' shipped with the package (`inst/extdata/de_states.gpkg`, derived from
+#' VG2500, © BKG (2026) dl-de/by-2-0, see `inst/extdata/de_states.txt`) to find
+#' its two-letter state code. Works offline; boundaries include coastal waters.
 #'
 #' @param ext data.frame with per-file spatial extent columns `xmin`/`xmax`/
 #'   `ymin`/`ymax`, as returned by [get_spatial_extent()].
@@ -105,48 +106,7 @@ resolve_naming_components <- function(vpc, region = NULL, from_csv = NULL, epsg 
 #' @return Character vector of two-letter region codes (`"de"` where no state matches).
 #' @keywords internal
 detect_region <- function(ext, effective_crs) {
-  ## OPT: cache states per session
-  states_sf <- getOption("managelidar.states_sf")
-  if (is.null(states_sf)) {
-    state_codes <- c(
-      "Baden-W\u00fcrttemberg" = "bw",
-      "Bayern" = "by",
-      "Berlin" = "be",
-      "Brandenburg" = "bb",
-      "Bremen" = "hb",
-      "Hamburg" = "hh",
-      "Hessen" = "he",
-      "Mecklenburg-Vorpommern" = "mv",
-      "Niedersachsen" = "ni",
-      "Nordrhein-Westfalen" = "nw",
-      "Rheinland-Pfalz" = "rp",
-      "Saarland" = "sl",
-      "Sachsen" = "sn",
-      "Sachsen-Anhalt" = "st",
-      "Schleswig-Holstein" = "sh",
-      "Th\u00fcringen" = "th"
-    )
-
-    states_sf <- tryCatch(
-      arrow::read_parquet(
-        "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/georef-germany-land/exports/parquet?lang=en&timezone=Europe%2FBerlin"
-      ) |>
-        sf::st_as_sf() |>
-        sf::st_set_geometry("geo_shape") |>
-        dplyr::mutate(code = state_codes[lan_name]) |>
-        sf::st_set_crs(4326),
-      error = function(e) {
-        cli::cli_abort(
-          "Could not download federal state boundaries for automatic region detection. Pass {.arg region} explicitly, or check your network connection.",
-          parent = e
-        )
-      }
-    )
-
-    options(managelidar.states_sf = states_sf)
-  }
-
-  sf::st_agr(states_sf) <- "constant"
+  states_sf <- de_states()
 
   # Create points from tile centers for region lookup
   tile_centers <- sf::st_as_sf(
@@ -157,12 +117,36 @@ detect_region <- function(ext, effective_crs) {
     coords = c("x", "y"),
     crs = effective_crs
   ) |>
-    sf::st_transform(4326)
+    sf::st_transform(sf::st_crs(states_sf))
 
   # Find which state each tile center falls in
   state_match <- sf::st_join(tile_centers, states_sf, join = sf::st_within)
 
   ifelse(is.na(state_match$code), "de", state_match$code)
+}
+
+
+# cache for de_states(), filled on first use
+.managelidar_cache <- new.env(parent = emptyenv())
+
+#' German federal state boundaries
+#'
+#' Reads the state boundaries shipped with the package
+#' (`inst/extdata/de_states.gpkg`, created by `data-raw/de_states.R` from
+#' VG2500, © BKG (2026) dl-de/by-2-0) once per R session.
+#'
+#' @return `sf` object with columns `ars`, `name`, `code` (ETRS89 / UTM 32N).
+#' @keywords internal
+de_states <- function() {
+  if (is.null(.managelidar_cache$de_states)) {
+    states <- sf::st_read(
+      system.file("extdata", "de_states.gpkg", package = "managelidar", mustWork = TRUE),
+      quiet = TRUE
+    )
+    sf::st_agr(states) <- "constant"
+    .managelidar_cache$de_states <- states
+  }
+  .managelidar_cache$de_states
 }
 
 
