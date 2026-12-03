@@ -41,8 +41,8 @@ Standard VPC files (as created by lasR) contain these properties:
 \item \code{`proj:wkt2`} - WKT2 CRS definition
 }
 
-VPCs written by \code{\link{raw_to_processed}} and
-\code{\link{create_vpc_enriched}} also contain:
+VPCs written by \code{\link{raw_to_processed}} (in \verb{metadata/}, merge them
+with \code{\link{merge_vpcs}}) also contain:
 \itemize{
 \item \code{`pc:density`} - Points per square meter
 \item \code{`pc:pulse_density`} - Pulses (first returns) per square meter
@@ -99,10 +99,14 @@ folder |>
     "3dm_32_548_5724_1_ni_20240327"
   ))
 
-# Filter enriched VPC by density
-folder |>
-  create_vpc_enriched() |>
-  filter_attribute(`pc:density` >= 10)
+# Filter VPCs written by raw_to_processed() by density
+\donttest{
+out_dir <- tempfile("processed_")
+raw_to_processed(folder, out_dir = out_dir, region = "ni")
+list.files(file.path(out_dir, "metadata"), pattern = "[.]vpc$", full.names = TRUE) |>
+  merge_vpcs() |>
+  filter_attribute(`pc:density` >= 0.01)
+}
 
 # Chain with dedicated filter functions
 folder |>

@@ -1,10 +1,21 @@
-#' Create enriched Virtual Point Cloud with outlines and summary metadata
+#' Create enriched Virtual Point Cloud with outlines and summary metadata (deprecated)
 #'
-#' Creates an enriched VPC from LAS/LAZ/COPC files with detailed outline geometries
-#' and summary statistics.
+#' @description
+#' `create_vpc_enriched()` is deprecated. It expects `metadata/<id>.json`
+#' summaries and `outlines/<id>.geojson` files, which
+#' \code{\link{raw_to_processed}} no longer creates. Instead,
+#' \code{\link{raw_to_processed}} writes a per-file VPC to `metadata/` that
+#' already contains densities, statistics and the overview asset. Merge these
+#' into a collection VPC with \code{\link{merge_vpcs}}:
 #'
-#' This function is typically used after \code{\link{raw_to_processed}} to create
-#' a collection-level VPC with enhanced metadata.
+#' ```r
+#' vpc_files <- list.files("processed/metadata", pattern = "[.]vpc$",
+#'                         full.names = TRUE, recursive = TRUE)
+#' merge_vpcs(vpc_files, out_file = "processed/collection.vpc")
+#' ```
+#'
+#' The function still works with JSON summaries created by
+#' \code{\link{get_summary}} and user-supplied outlines.
 #'
 #' @param path Character. Path to LAS/LAZ/COPC file(s), directory, VPC file(s),
 #'   or VPC object.
@@ -30,17 +41,9 @@
 #'   \item Classification and return number distributions
 #' }
 #'
-#' **Typical workflow:**
-#' \enumerate{
-#'   \item Run \code{\link{raw_to_processed}} to create processed point clouds with
-#'         outlines and metadata in standardized directories
-#'   \item Run \code{create_vpc_enriched} to create a collection VPC with enhanced
-#'         metadata from those directories
-#' }
-#'
 #' **Auto-detection:** When \code{outlines} or \code{metadata} are NULL, the function
 #' looks for directories named 'outlines' and 'metadata' in the parent directory
-#' of the input files (as created by \code{\link{raw_to_processed}}).
+#' of the input files.
 #'
 #' **Selective enrichment:** Set \code{outlines = FALSE} to skip geometry enrichment,
 #' or \code{metadata = FALSE} to skip metadata enrichment.
@@ -50,15 +53,30 @@
 #' property. Densities are based on the outline area if available, otherwise
 #' on the bounding box area reported in the summary.
 #'
+#' @seealso \code{\link{merge_vpcs}}, \code{\link{raw_to_processed}}
+#' @keywords internal
 #' @export
 #'
 #' @examples
-#' # Typical workflow after raw_to_processed
+#' \donttest{
+#' # Replacement: merge the per-file VPCs written by raw_to_processed()
 #' folder <- system.file("extdata", package = "managelidar")
-#' vpc_enriched <- folder |>
-#'   raw_to_processed() |>
-#'   create_vpc_enriched()
+#' out_dir <- tempfile("processed_")
+#' raw_to_processed(folder, out_dir = out_dir, region = "ni")
+#' vpc_files <- list.files(file.path(out_dir, "metadata"),
+#'   pattern = "[.]vpc$", full.names = TRUE
+#' )
+#' merge_vpcs(vpc_files)
+#' }
 create_vpc_enriched <- function(path, outlines = NULL, metadata = NULL, out_file = NULL, verbose = TRUE) {
+  cli::cli_warn(
+    c(
+      "{.fn create_vpc_enriched} is deprecated.",
+      "i" = "{.fn raw_to_processed} writes per-file VPCs with all metadata to {.path metadata/}; merge them with {.fn merge_vpcs}."
+    ),
+    class = "lifecycle_warning_deprecated"
+  )
+
   # Create/resolve VPC
   vpc <- resolve_vpc(path, out_file = NULL)
 

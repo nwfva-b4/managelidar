@@ -104,6 +104,12 @@ test_that("raw_to_processed() succeeds deterministically with density-dependent 
   expect_equal(z$average, round(s$metrics$z_mean, 2))
   expect_equal(z$median, round(s$metrics$z_median, 2))
   expect_null(z$mean)
+
+  # replacement for the deprecated create_vpc_enriched(): merging the per-file
+  # VPCs gives a collection VPC that keeps all metadata
+  merged <- suppressMessages(merge_vpcs(file.path(out_dir, "metadata", vpc_files)))
+  expect_equal(nrow(merged$features), length(sample_las_files()))
+  expect_true(all(vapply(merged$features$properties, function(p) !is.null(p$`pc:density`), logical(1))))
 })
 
 test_that("raw_to_processed() writes the NWFVA directory tree when standard = 'nwfva'", {

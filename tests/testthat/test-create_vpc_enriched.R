@@ -1,3 +1,17 @@
+test_that("create_vpc_enriched() is deprecated", {
+  f <- sample_las_files()[1]
+  expect_warning(
+    suppressMessages(create_vpc_enriched(f, outlines = FALSE, metadata = tempdir())),
+    class = "lifecycle_warning_deprecated"
+  )
+})
+
+# the remaining tests cover the (deprecated) function's behavior; the
+# deprecation warning itself is tested above
+quiet_deprecated <- function(expr) {
+  withCallingHandlers(expr, lifecycle_warning_deprecated = function(w) invokeRestart("muffleWarning"))
+}
+
 test_that("create_vpc_enriched() detects an empty VPC via nrow(), not length()", {
   # regression guard: `length(vpc$features) == 0` checked column count (a
   # data.frame always has several columns) instead of row count, so this
@@ -10,7 +24,7 @@ test_that("create_vpc_enriched() detects an empty VPC via nrow(), not length()",
   )
 
   expect_warning(
-    result <- create_vpc_enriched(empty_vpc),
+    result <- quiet_deprecated(create_vpc_enriched(empty_vpc)),
     "No valid VPC features found"
   )
   expect_null(result)
@@ -48,7 +62,7 @@ test_that("create_vpc_enriched() writes the same density and statistics keys as 
   f <- sample_las_files()[1]
   get_summary(f, out_dir = dir, zwbin = 0, iwbin = 0)
 
-  vpc <- suppressMessages(create_vpc_enriched(f, outlines = FALSE, metadata = dir))
+  vpc <- suppressMessages(quiet_deprecated(create_vpc_enriched(f, outlines = FALSE, metadata = dir)))
   props <- vpc$features$properties[[1]]
 
   expect_true(all(c("pc:density", "pc:pulse_density", "pc:statistics") %in% names(props)))

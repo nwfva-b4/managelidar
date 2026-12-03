@@ -2,7 +2,7 @@
 % Please edit documentation in R/create_vpc_enriched.R
 \name{create_vpc_enriched}
 \alias{create_vpc_enriched}
-\title{Create enriched Virtual Point Cloud with outlines and summary metadata}
+\title{Create enriched Virtual Point Cloud with outlines and summary metadata (deprecated)}
 \usage{
 create_vpc_enriched(
   path,
@@ -34,13 +34,22 @@ If \code{out_file} is NULL, returns the enriched VPC as a list.
 If \code{out_file} is provided, saves to file and returns the file path.
 }
 \description{
-Creates an enriched VPC from LAS/LAZ/COPC files with detailed outline geometries
-and summary statistics.
+\code{create_vpc_enriched()} is deprecated. It expects \verb{metadata/<id>.json}
+summaries and \verb{outlines/<id>.geojson} files, which
+\code{\link{raw_to_processed}} no longer creates. Instead,
+\code{\link{raw_to_processed}} writes a per-file VPC to \verb{metadata/} that
+already contains densities, statistics and the overview asset. Merge these
+into a collection VPC with \code{\link{merge_vpcs}}:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{vpc_files <- list.files("processed/metadata", pattern = "[.]vpc$",
+                        full.names = TRUE, recursive = TRUE)
+merge_vpcs(vpc_files, out_file = "processed/collection.vpc")
+}\if{html}{\out{</div>}}
+
+The function still works with JSON summaries created by
+\code{\link{get_summary}} and user-supplied outlines.
 }
 \details{
-This function is typically used after \code{\link{raw_to_processed}} to create
-a collection-level VPC with enhanced metadata.
-
 This function enriches VPC features with:
 \itemize{
 \item Detailed outline geometries (WGS84 polygons instead of bounding boxes)
@@ -49,17 +58,9 @@ This function enriches VPC features with:
 \item Classification and return number distributions
 }
 
-\strong{Typical workflow:}
-\enumerate{
-\item Run \code{\link{raw_to_processed}} to create processed point clouds with
-outlines and metadata in standardized directories
-\item Run \code{create_vpc_enriched} to create a collection VPC with enhanced
-metadata from those directories
-}
-
 \strong{Auto-detection:} When \code{outlines} or \code{metadata} are NULL, the function
 looks for directories named 'outlines' and 'metadata' in the parent directory
-of the input files (as created by \code{\link{raw_to_processed}}).
+of the input files.
 
 \strong{Selective enrichment:} Set \code{outlines = FALSE} to skip geometry enrichment,
 or \code{metadata = FALSE} to skip metadata enrichment.
@@ -70,9 +71,18 @@ property. Densities are based on the outline area if available, otherwise
 on the bounding box area reported in the summary.
 }
 \examples{
-# Typical workflow after raw_to_processed
+\donttest{
+# Replacement: merge the per-file VPCs written by raw_to_processed()
 folder <- system.file("extdata", package = "managelidar")
-vpc_enriched <- folder |>
-  raw_to_processed() |>
-  create_vpc_enriched()
+out_dir <- tempfile("processed_")
+raw_to_processed(folder, out_dir = out_dir, region = "ni")
+vpc_files <- list.files(file.path(out_dir, "metadata"),
+  pattern = "[.]vpc$", full.names = TRUE
+)
+merge_vpcs(vpc_files)
 }
+}
+\seealso{
+\code{\link{merge_vpcs}}, \code{\link{raw_to_processed}}
+}
+\keyword{internal}
