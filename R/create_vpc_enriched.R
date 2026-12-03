@@ -45,8 +45,10 @@
 #' **Selective enrichment:** Set \code{outlines = FALSE} to skip geometry enrichment,
 #' or \code{metadata = FALSE} to skip metadata enrichment.
 #'
-#' The enriched VPC follows the STAC pointcloud extension specification with
-#' additional custom properties for point and pulse density.
+#' The enriched VPC follows the STAC pointcloud extension specification
+#' (`pc:density`, `pc:statistics`), with `pc:pulse_density` as additional
+#' property. Densities are based on the outline area if available, otherwise
+#' on the bounding box area reported in the summary.
 #'
 #' @export
 #'
@@ -181,77 +183,21 @@ create_vpc_enriched <- function(path, outlines = NULL, metadata = NULL, out_file
       # prefer the outline area (actual coverage); otherwise fall back to the
       # bounding-box based densities reported by lasR::summarise() (lasR >= 0.22)
       if (!is.null(outline_area)) {
-        new_props$pointdensity <- round(metadata_content$npoints / outline_area, 2)
+        new_props$`pc:density` <- round(metadata_content$npoints / outline_area, 2)
         first_returns <- metadata_content$npoints_per_return[["1"]]
-        new_props$pulsedensity <- round(first_returns / outline_area, 2)
+        # pulse density not yet in the STAC pointcloud extension, as suggested in https://github.com/stac-extensions/pointcloud/issues/18
+        new_props$`pc:pulse_density` <- round(first_returns / outline_area, 2)
       } else {
         if (!is.null(metadata_content$density)) {
-          new_props$pointdensity <- round(metadata_content$density, 2)
+          new_props$`pc:density` <- round(metadata_content$density, 2)
         }
         if (!is.null(metadata_content$pulse_density)) {
-          new_props$pulsedensity <- round(metadata_content$pulse_density, 2)
+          new_props$`pc:pulse_density` <- round(metadata_content$pulse_density, 2)
         }
       }
 
-      # Statistics array
-      stats <- list()
-
-      # Handle metrics as data.frame or list
-      if (is.data.frame(metadata_content$metrics)) {
-        metrics <- metadata_content$metrics[1, ]
-      } else {
-        metrics <- metadata_content$metrics[[1]]
-      }
-
-      # Z statistics
-      stats[[length(stats) + 1]] <- list(
-        name = "Z",
-        minimum = round(metrics$z_min, 3),
-        maximum = round(metrics$z_max, 3),
-        mean = round(metrics$z_median, 3)
-      )
-
-      # Intensity statistics
-      stats[[length(stats) + 1]] <- list(
-        name = "Intensity",
-        minimum = as.integer(metrics$i_min),
-        maximum = as.integer(metrics$i_max),
-        mean = as.integer(round(metrics$i_mean)),
-        median = as.integer(metrics$i_median),
-        stddev = round(metrics$i_sd, 2)
-      )
-
-      # GpsTime statistics
-      stats[[length(stats) + 1]] <- list(
-        name = "GpsTime",
-        minimum = round(metrics$t_min, 2),
-        maximum = round(metrics$t_max, 2),
-        median = round(metrics$t_median, 2)
-      )
-
-      # Classification statistics
-      class_counts <- metadata_content$npoints_per_class
-      class_nums <- as.integer(names(class_counts))
-
-      stats[[length(stats) + 1]] <- list(
-        name = "Classification",
-        minimum = min(class_nums),
-        maximum = max(class_nums),
-        `class-count` = as.list(class_counts)
-      )
-
-      # Return number statistics
-      return_counts <- metadata_content$npoints_per_return
-      return_nums <- as.integer(names(return_counts))
-
-      stats[[length(stats) + 1]] <- list(
-        name = "ReturnNumber",
-        minimum = min(return_nums),
-        maximum = max(return_nums),
-        `class-count` = as.list(return_counts)
-      )
-
-      new_props$`pc:statistics` <- stats
+      # Statistics array (STAC pointcloud extension), same as raw_to_processed()
+      new_props$`pc:statistics` <- pc_statistics(metadata_content)
 
       # Merge with existing properties
       current_props <- vpc$features$properties[[i]]

@@ -3,7 +3,7 @@
 #' `get_summary()` calculates standard summary metrics for LASfiles, including:
 #' * Temporal metrics (`t_min`, `t_median`, `t_max`)
 #' * Intensity metrics (`i_min`, `i_mean`, `i_median`, `i_max`, `i_p5`, `i_p95`, `i_sd`)
-#' * Elevation metrics (`z_min`, `z_median`, `z_max`)
+#' * Elevation metrics (`z_min`, `z_mean`, `z_median`, `z_max`)
 #' * Histograms (`i_histogram`, `z_histogram`) if `iwbin` and `zwbin` are greater than 0
 #' * Point counts and classifications (`npoints`, `nsingle`, `nwithheld`, `nsynthetic`, `npoints_per_return`, `npoints_per_class`)
 #' * Coordinate system (`epsg`)
@@ -18,7 +18,7 @@
 #' @param zwbin Numeric. Bin width (meters) for elevation histogram (`z_histogram`). Set `0` to skip `z_histogram`.
 #' @param iwbin Numeric. Bin width (intensity units) for intensity histogram (`i_histogram`). Set `0` to skip `i_histogram`.
 #' @param metrics Character vector of metrics to compute. Defaults to:
-#'   \code{c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max", "i_p5", "i_p95", "i_sd", "z_min", "z_median", "z_max")}.
+#'   \code{c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max", "i_p5", "i_p95", "i_sd", "z_min", "z_mean", "z_median", "z_max")}.
 #'
 #' @details
 #' In comparison to `lasR::summarise` this function returns individual summaries per file instead of an aggregated summary among all files.
@@ -71,7 +71,7 @@ get_summary <- function(
     "t_min", "t_median", "t_max",
     "i_min", "i_mean", "i_median", "i_max",
     "i_p5", "i_p95", "i_sd",
-    "z_min", "z_median", "z_max"
+    "z_min", "z_mean", "z_median", "z_max"
   )
 ) {
   # -------------------------------

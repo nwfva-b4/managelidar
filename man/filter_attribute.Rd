@@ -41,10 +41,11 @@ Standard VPC files (as created by lasR) contain these properties:
 \item \code{`proj:wkt2`} - WKT2 CRS definition
 }
 
-Enriched VPCs (created with \code{\link{create_vpc_enriched}}) also contain:
+VPCs written by \code{\link{raw_to_processed}} and
+\code{\link{create_vpc_enriched}} also contain:
 \itemize{
-\item \code{pointdensity} - Points per square meter
-\item \code{pulsedensity} - Pulses per square meter
+\item \code{`pc:density`} - Points per square meter
+\item \code{`pc:pulse_density`} - Pulses (first returns) per square meter
 \item \code{`pc:statistics`} - Statistical summaries (nested structure)
 }
 
@@ -101,7 +102,7 @@ folder |>
 # Filter enriched VPC by density
 folder |>
   create_vpc_enriched() |>
-  filter_attribute(pointdensity >= 10)
+  filter_attribute(`pc:density` >= 10)
 
 # Chain with dedicated filter functions
 folder |>

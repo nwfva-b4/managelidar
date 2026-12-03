@@ -98,6 +98,12 @@ test_that("raw_to_processed() succeeds deterministically with density-dependent 
   props <- vpc$features$properties[[1]]
   expect_equal(props$`pc:density`, round(s$density, 2))
   expect_equal(props$`pc:pulse_density`, round(s$pulse_density, 2))
+
+  # statistics follow the STAC pointcloud extension (average, not mean)
+  z <- stats_by_name(props$`pc:statistics`)$Z
+  expect_equal(z$average, round(s$metrics$z_mean, 2))
+  expect_equal(z$median, round(s$metrics$z_median, 2))
+  expect_null(z$mean)
 })
 
 test_that("raw_to_processed() writes the NWFVA directory tree when standard = 'nwfva'", {

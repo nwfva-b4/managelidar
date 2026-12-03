@@ -12,7 +12,7 @@ get_summary(
   zwbin = 10,
   iwbin = 100,
   metrics = c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max",
-    "i_p5", "i_p95", "i_sd", "z_min", "z_median", "z_max")
+    "i_p5", "i_p95", "i_sd", "z_min", "z_mean", "z_median", "z_max")
 )
 }
 \arguments{
@@ -29,7 +29,7 @@ get_summary(
 \item{iwbin}{Numeric. Bin width (intensity units) for intensity histogram (\code{i_histogram}). Set \code{0} to skip \code{i_histogram}.}
 
 \item{metrics}{Character vector of metrics to compute. Defaults to:
-\code{c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max", "i_p5", "i_p95", "i_sd", "z_min", "z_median", "z_max")}.}
+\code{c("t_min", "t_median", "t_max", "i_min", "i_mean", "i_median", "i_max", "i_p5", "i_p95", "i_sd", "z_min", "z_mean", "z_median", "z_max")}.}
 }
 \value{
 If \code{out_dir} is not set, returns a named list, one element per LASfile. Each element is a list containing:
@@ -58,7 +58,7 @@ If \code{out_dir} is set, the function returns \code{NULL} invisibly after writi
 \itemize{
 \item Temporal metrics (\code{t_min}, \code{t_median}, \code{t_max})
 \item Intensity metrics (\code{i_min}, \code{i_mean}, \code{i_median}, \code{i_max}, \code{i_p5}, \code{i_p95}, \code{i_sd})
-\item Elevation metrics (\code{z_min}, \code{z_median}, \code{z_max})
+\item Elevation metrics (\code{z_min}, \code{z_mean}, \code{z_median}, \code{z_max})
 \item Histograms (\code{i_histogram}, \code{z_histogram}) if \code{iwbin} and \code{zwbin} are greater than 0
 \item Point counts and classifications (\code{npoints}, \code{nsingle}, \code{nwithheld}, \code{nsynthetic}, \code{npoints_per_return}, \code{npoints_per_class})
 \item Coordinate system (\code{epsg})

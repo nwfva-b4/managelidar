@@ -1,0 +1,70 @@
+#' Build `pc:statistics` from a lasR summary
+#'
+#' Converts the output of [lasR::summarise()] (as returned by [lasR::exec()],
+#' or read back from a JSON summary) into the `pc:statistics` array of the
+#' [STAC pointcloud extension](https://github.com/stac-extensions/pointcloud).
+#' Used by [raw_to_processed()] and [create_vpc_enriched()], so both write
+#' identical statistics.
+#'
+#' Keys follow the extension (`name`, `minimum`, `maximum`, `average`,
+#' `stddev`); `median` and `class-count` are additional keys. Statistics whose
+#' metrics are missing from the summary are omitted (e.g. `average` for `Z` in
+#' summaries computed without `z_mean`).
+#'
+#' @param summary List. Summary with `metrics` (from `summarise(metrics = ...)`,
+#'   using `z_*`, `i_*` and `t_*` metrics), `npoints_per_class` and
+#'   `npoints_per_return`.
+#'
+#' @return A list of statistics blocks, one per attribute.
+#' @keywords internal
+pc_statistics <- function(summary) {
+  metrics <- summary$metrics
+  metrics <- if (is.data.frame(metrics)) as.list(metrics[1, , drop = FALSE]) else metrics[[1]]
+
+  num <- function(x, digits = 2) if (length(x) == 0 || is.na(x)) NULL else round(as.numeric(x), digits)
+  int <- function(x) if (length(x) == 0 || is.na(x)) NULL else as.integer(round(as.numeric(x)))
+  compact <- function(x) Filter(Negate(is.null), x)
+
+  counts <- function(x) {
+    x <- unlist(x)
+    out <- as.list(as.integer(x))
+    names(out) <- names(x)
+    out
+  }
+  count_stats <- function(name, x) {
+    if (length(x) == 0) {
+      return(NULL)
+    }
+    codes <- as.integer(names(unlist(x)))
+    list(name = name, minimum = min(codes), maximum = max(codes), `class-count` = counts(x))
+  }
+
+  stats <- list(
+    compact(list(
+      name = "Z",
+      minimum = num(metrics$z_min),
+      maximum = num(metrics$z_max),
+      average = num(metrics$z_mean),
+      median = num(metrics$z_median)
+    )),
+    compact(list(
+      name = "Intensity",
+      minimum = int(metrics$i_min),
+      maximum = int(metrics$i_max),
+      average = num(metrics$i_mean),
+      median = int(metrics$i_median),
+      stddev = num(metrics$i_sd)
+    )),
+    compact(list(
+      name = "GpsTime",
+      minimum = num(metrics$t_min),
+      maximum = num(metrics$t_max),
+      median = num(metrics$t_median)
+    )),
+    count_stats("Classification", summary$npoints_per_class),
+    count_stats("ReturnNumber", summary$npoints_per_return)
+  )
+
+  # drop blocks without any statistic (only `name` left) or without data
+  Filter(function(s) !is.null(s) && length(s) > 1, stats)
+}

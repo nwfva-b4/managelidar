@@ -64,8 +64,10 @@ of the input files (as created by \code{\link{raw_to_processed}}).
 \strong{Selective enrichment:} Set \code{outlines = FALSE} to skip geometry enrichment,
 or \code{metadata = FALSE} to skip metadata enrichment.
 
-The enriched VPC follows the STAC pointcloud extension specification with
-additional custom properties for point and pulse density.
+The enriched VPC follows the STAC pointcloud extension specification
+(\code{pc:density}, \code{pc:statistics}), with \code{pc:pulse_density} as additional
+property. Densities are based on the outline area if available, otherwise
+on the bounding box area reported in the summary.
 }
 \examples{
 # Typical workflow after raw_to_processed

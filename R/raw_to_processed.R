@@ -636,7 +636,7 @@ raw_to_processed <- function(path,
       metrics = c(
         "t_min", "t_median", "t_max",
         "i_min", "i_mean", "i_median", "i_max", "i_p5", "i_p95", "i_sd",
-        "z_min", "z_median", "z_max"
+        "z_min", "z_mean", "z_median", "z_max"
         # ,"HAG_min", "HAG_median", "HAG_max"
       )
     )
@@ -790,67 +790,8 @@ raw_to_processed <- function(path,
 
       new_props$date_source <- date_source
 
-      # Statistics array
-      stats <- list()
-
-      # Handle metrics as data.frame or list
-      if (is.data.frame(metadata_content$metrics)) {
-        metrics <- metadata_content$metrics[1, ]
-      } else {
-        metrics <- metadata_content$metrics[[1]]
-      }
-
-      # Z statistics
-      stats[[length(stats) + 1]] <- list(
-        name = "Z",
-        minimum = round(metrics$z_min, 2),
-        maximum = round(metrics$z_max, 2),
-        mean = round(metrics$z_median, 2)
-      )
-
-      # Intensity statistics
-      stats[[length(stats) + 1]] <- list(
-        name = "Intensity",
-        minimum = as.integer(metrics$i_min),
-        maximum = as.integer(metrics$i_max),
-        mean = round(metrics$i_mean, 2),
-        median = as.integer(metrics$i_median),
-        stddev = round(metrics$i_sd, 2)
-      )
-
-      # GpsTime statistics
-      stats[[length(stats) + 1]] <- list(
-        name = "GpsTime",
-        minimum = as.integer(metrics$t_min),
-        maximum = as.integer(metrics$t_max),
-        median = as.integer(metrics$t_median)
-      )
-
-      # Classification statistics
-      class_counts <- metadata_content$npoints_per_class
-      class_list <- as.list(as.integer(class_counts))
-      names(class_list) <- names(class_counts)
-
-      stats[[length(stats) + 1]] <- list(
-        name = "Classification",
-        minimum = min(as.integer(names(class_counts))),
-        maximum = max(as.integer(names(class_counts))),
-        `class-count` = class_list
-      )
-
-      # ReturnNumber
-      return_counts <- metadata_content$npoints_per_return
-      return_list <- as.list(as.integer(return_counts))
-      names(return_list) <- names(return_counts)
-
-      stats[[length(stats) + 1]] <- list(
-        name = "ReturnNumber",
-        minimum = min(as.integer(names(return_counts))),
-        maximum = max(as.integer(names(return_counts))),
-        `class-count` = return_list
-      )
-
-      new_props$`pc:statistics` <- stats
+      # Statistics array (STAC pointcloud extension)
+      new_props$`pc:statistics` <- pc_statistics(metadata_content)
 
       # Merge with existing properties
       current_props <- vpc$features$properties[[1]]
