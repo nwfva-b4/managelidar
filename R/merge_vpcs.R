@@ -35,7 +35,9 @@ merge_vpcs <- function(vpc_files, out_file = NULL, overwrite = FALSE) {
   # ------------------------------------------------------------------
   vpcs <- lapply(vpc_files, function(f) {
     if (!file.exists(f)) cli::cli_abort("VPC file not found: {f}")
-    yyjsonr::read_json_file(f)
+    # hrefs may be relative to each input VPC, which would break in the
+    # merged VPC (other location) and make deduplication ambiguous
+    absolutize_hrefs(yyjsonr::read_json_file(f), f)
   })
 
   # ------------------------------------------------------------------

@@ -41,3 +41,42 @@ test_that("merge_vpcs() merges and deduplicates VPC files", {
   expect_type(merged, "list")
   expect_equal(nrow(merged$features), length(sample_las_files()))
 })
+
+# writes a VPC with hrefs relative to the VPC location (lasR's default)
+# into a fresh directory containing copies of `files`
+write_relative_vpc <- function(files) {
+  dir <- tempfile("relvpc_")
+  dir.create(dir)
+  file.copy(files, dir)
+  vpc_file <- file.path(dir, "relative.vpc")
+  invisible(lasR::exec(lasR::write_vpc(vpc_file, absolute_path = FALSE), on = file.path(dir, basename(files))))
+  vpc_file
+}
+
+test_that("VPCs with relative hrefs resolve independently of the working directory", {
+  vpc_file <- write_relative_vpc(sample_las_files()[1:2])
+
+  # run from an unrelated working directory
+  old_wd <- setwd(tempdir())
+  on.exit(setwd(old_wd), add = TRUE)
+
+  files <- resolve_las_paths(vpc_file)
+  expect_length(files, 2)
+  expect_true(all(fs::is_absolute_path(files)))
+  expect_true(all(file.exists(files)))
+
+  expect_length(get_header(vpc_file), 2)
+})
+
+test_that("merge_vpcs() resolves relative hrefs and keeps same-named files from different directories", {
+  # both VPCs reference files with identical basenames in different folders
+  vpc_file1 <- write_relative_vpc(sample_las_files()[1:2])
+  vpc_file2 <- write_relative_vpc(sample_las_files()[1:2])
+
+  merged <- suppressMessages(merge_vpcs(c(vpc_file1, vpc_file2)))
+  hrefs <- vapply(merged$features$assets, function(x) x$data$href, character(1))
+
+  expect_length(hrefs, 4)
+  expect_true(all(fs::is_absolute_path(hrefs)))
+  expect_true(all(file.exists(hrefs)))
+})

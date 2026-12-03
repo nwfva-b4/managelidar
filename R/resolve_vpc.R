@@ -74,18 +74,6 @@ resolve_vpc <- function(paths, epsg = 25832L, out_file = NULL) {
   # Read all VPC files into objects
   # ------------------------------------------------------------
 
-  # Ensure all href paths in a VPC object are absolute
-  absolutize_hrefs <- function(vpc, vpc_file_path) {
-    vpc_dir <- fs::path_dir(fs::path_abs(vpc_file_path))
-    vpc$features$assets <- lapply(vpc$features$assets, function(asset) {
-      href <- asset$data$href
-      if (!is.null(href) && !fs::is_absolute_path(href)) {
-        asset$data$href <- as.character(fs::path_norm(fs::path(vpc_dir, href)))
-      }
-      asset
-    })
-    vpc
-  }
   if (length(to_merge_files) > 0) {
     vpc_objs_from_files <- lapply(to_merge_files, function(file) {
       tryCatch(
@@ -154,4 +142,29 @@ resolve_vpc <- function(paths, epsg = 25832L, out_file = NULL) {
     yyjsonr::write_json_file(merged_vpc, out_file, pretty = TRUE, auto_unbox = TRUE)
     return(out_file)
   }
+}
+
+
+#' Make asset hrefs of a VPC absolute
+#'
+#' VPC files may reference their LASfiles relative to the VPC file location
+#' (e.g. written with `lasR::write_vpc(absolute_path = FALSE)`, lasR's
+#' default). This resolves such hrefs against the directory of the VPC file,
+#' so they remain valid regardless of the current working directory.
+#'
+#' @param vpc List. VPC object as read by [yyjsonr::read_json_file()].
+#' @param vpc_file_path Character. Path of the VPC file `vpc` was read from.
+#'
+#' @return The VPC object with absolute asset hrefs.
+#' @keywords internal
+absolutize_hrefs <- function(vpc, vpc_file_path) {
+  vpc_dir <- fs::path_dir(fs::path_abs(vpc_file_path))
+  vpc$features$assets <- lapply(vpc$features$assets, function(asset) {
+    href <- asset$data$href
+    if (!is.null(href) && !fs::is_absolute_path(href)) {
+      asset$data$href <- as.character(fs::path_norm(fs::path(vpc_dir, href)))
+    }
+    asset
+  })
+  vpc
 }

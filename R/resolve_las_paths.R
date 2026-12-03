@@ -82,6 +82,8 @@ resolve_las_paths <- function(paths) {
         if (is.null(vpc)) {
           return(character())
         }
+        # hrefs may be relative to the VPC file location
+        vpc <- absolutize_hrefs(vpc, path)
         return(vapply(
           vpc$features$assets,
           function(x) x$data$href,
