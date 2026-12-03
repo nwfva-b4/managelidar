@@ -7,6 +7,7 @@
 is_classified(
   path,
   sample_based = TRUE,
+  from_vpc = TRUE,
   full.names = FALSE,
   add_classes = FALSE
 )
@@ -16,6 +17,9 @@ is_classified(
 such files, or a Virtual Point Cloud (\code{.vpc}).}
 
 \item{sample_based}{Logical. If \code{TRUE} (default), reads only a spatial subsample of each file.}
+
+\item{from_vpc}{Logical. If \code{TRUE} (default), use the class counts stored
+in input VPCs where available, instead of reading the points.}
 
 \item{full.names}{Logical. If \code{TRUE}, return full file paths; otherwise
 return base filenames only (default).}
@@ -52,6 +56,10 @@ As a result, classification status is inferred from the sampled points
 and may not reflect the full contents of the file. To determine if a LASfile is
 classified this is usually sufficient, but to get class abundances consider using
 \code{\link{get_summary}}.
+
+VPCs written by \code{\link{raw_to_processed}} contain the point counts per
+class of the entire file (\code{pc:statistics}). If \code{path} contains such VPCs,
+these counts are used and the files are not read (see \code{from_vpc}).
 }
 \examples{
 folder <- system.file("extdata", package = "managelidar")

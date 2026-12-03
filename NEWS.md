@@ -4,6 +4,8 @@
   VPC objects. Its first argument is renamed from `vpc_files` to `path`.
 * Merging VPCs with different feature columns (e.g. enriched and plain VPCs)
   no longer fails in functions that take multiple VPCs as input.
+* `is_classified()` uses the class counts in VPCs written by
+  `raw_to_processed()` instead of reading the points (`from_vpc = TRUE`).
 
 # managelidar 0.2.0
 

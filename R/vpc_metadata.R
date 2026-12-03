@@ -68,3 +68,51 @@ pc_statistics <- function(summary) {
   # drop blocks without any statistic (only `name` left) or without data
   Filter(function(s) !is.null(s) && length(s) > 1, stats)
 }
+
+
+#' Class counts per file from the `pc:statistics` of VPCs
+#'
+#' Reads the `Classification` class counts written by [raw_to_processed()]
+#' (see [pc_statistics()]) from VPCs given as input. LAS files and
+#' directories in `path` are ignored, since VPCs built on the fly carry no
+#' statistics.
+#'
+#' @param path Input as accepted by [resolve_las_paths()].
+#'
+#' @return Named list (normalized file paths) of named integer vectors of
+#'   point counts per class. Files without class counts are omitted.
+#' @keywords internal
+vpc_class_counts <- function(path) {
+  if (is_vpc_object(path)) path <- list(path)
+  vpc_inputs <- Filter(function(x) {
+    is_vpc_object(x) || (is.character(x) && length(x) == 1 && tolower(fs::path_ext(x)) == "vpc")
+  }, as.list(path))
+  if (length(vpc_inputs) == 0) {
+    return(list())
+  }
+
+  vpc <- suppressMessages(resolve_vpc(vpc_inputs))
+  if (is.null(vpc) || NROW(vpc$features) == 0) {
+    return(list())
+  }
+
+  class_count <- function(stats) {
+    cc <- if (is.data.frame(stats)) {
+      i <- match("Classification", stats$name)
+      if (is.na(i) || is.null(stats$`class-count`)) NULL else stats$`class-count`[[i]]
+    } else {
+      block <- Filter(function(s) identical(s$name, "Classification"), stats)
+      if (length(block) == 0) NULL else block[[1]]$`class-count`
+    }
+    if (length(cc) == 0) {
+      return(NULL)
+    }
+    cc <- unlist(cc)
+    stats::setNames(as.integer(cc), names(cc))
+  }
+
+  hrefs <- vapply(vpc$features$assets, function(x) x$data$href %||% NA_character_, character(1))
+  counts <- lapply(vpc$features$properties, function(p) class_count(p$`pc:statistics`))
+  names(counts) <- normalizePath(hrefs, winslash = "/", mustWork = FALSE)
+  Filter(Negate(is.null), counts)
+}
