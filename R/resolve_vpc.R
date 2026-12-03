@@ -17,26 +17,15 @@
 #' @keywords internal
 resolve_vpc <- function(paths, epsg = 25832L, out_file = NULL) {
   # If paths is itself a VPC object, wrap it in a list
-  if (is.list(paths) && !is.null(paths$type) && paths$type == "FeatureCollection") {
+  if (is_vpc_object(paths)) {
     paths <- list(paths)
   }
 
   # Separate VPC objects from file paths
-  is_vpc_object <- vapply(paths, function(x) {
-    if (!is.list(x)) {
-      return(FALSE)
-    }
-    if (is.null(x$type)) {
-      return(FALSE)
-    }
-    if (length(x$type) != 1) {
-      return(FALSE)
-    }
-    return(x$type == "FeatureCollection")
-  }, logical(1))
+  is_obj <- vapply(paths, is_vpc_object, logical(1))
 
-  vpc_objects <- paths[is_vpc_object]
-  file_paths <- unlist(paths[!is_vpc_object])
+  vpc_objects <- paths[is_obj]
+  file_paths <- unlist(paths[!is_obj])
 
   # Normalize and expand file paths
   if (length(file_paths) > 0) {
@@ -113,27 +102,9 @@ resolve_vpc <- function(paths, epsg = 25832L, out_file = NULL) {
   }
 
   # ------------------------------------------------------------
-  # Merge multiple VPCs
+  # Merge multiple VPCs (features may have different columns)
   # ------------------------------------------------------------
-
-  # Internal helper for merging VPC objects
-  merge_vpcs_objects <- function(vpc_objects) {
-    all_features <- do.call(rbind, lapply(vpc_objects, function(vpc) {
-      vpc$features
-    }))
-
-    all_features <- all_features |>
-      dplyr::mutate(href = sapply(assets, function(x) x$data$href[1])) |>
-      dplyr::distinct(href, .keep_all = TRUE) |>
-      dplyr::select(-href)
-
-    list(
-      type = "FeatureCollection",
-      features = all_features
-    )
-  }
-
-  merged_vpc <- merge_vpcs_objects(to_merge_objects)
+  merged_vpc <- merge_vpc_objects(to_merge_objects)
 
   # Return based on out_file parameter
   if (is.null(out_file)) {

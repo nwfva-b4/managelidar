@@ -1,3 +1,10 @@
+# managelidar (development version)
+
+* `merge_vpcs()` accepts directories (all `.vpc` files in it are merged) and
+  VPC objects. Its first argument is renamed from `vpc_files` to `path`.
+* Merging VPCs with different feature columns (e.g. enriched and plain VPCs)
+  no longer fails in functions that take multiple VPCs as input.
+
 # managelidar 0.2.0
 
 ## raw_to_processed()

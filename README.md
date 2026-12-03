@@ -65,8 +65,7 @@ raw_to_processed(
 )
 
 # Combine the per-file VPCs (with STAC-compliant metadata) into one collection VPC
-vpc_files <- list.files("processed/metadata", pattern = "[.]vpc$", full.names = TRUE)
-merge_vpcs(vpc_files, out_file = "processed/collection.vpc")
+merge_vpcs("processed/metadata", out_file = "processed/collection.vpc")
 ```
 
 ### 3. Quality Control

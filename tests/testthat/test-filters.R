@@ -80,3 +80,56 @@ test_that("merge_vpcs() resolves relative hrefs and keeps same-named files from 
   expect_true(all(fs::is_absolute_path(hrefs)))
   expect_true(all(file.exists(hrefs)))
 })
+
+test_that("merge_vpcs() accepts directories and VPC objects", {
+  vpc_dir <- tempfile("vpcdir_")
+  dir.create(vpc_dir)
+  vpc_file1 <- file.path(vpc_dir, "a.vpc")
+  vpc_file2 <- file.path(vpc_dir, "b.vpc")
+  invisible(lasR::exec(lasR::write_vpc(vpc_file1, absolute_path = TRUE), on = sample_las_files()[1:3]))
+  invisible(lasR::exec(lasR::write_vpc(vpc_file2, absolute_path = TRUE), on = sample_las_files()[3:5]))
+  # non-VPC files in the directory are ignored
+  writeLines("{}", file.path(vpc_dir, "summary.json"))
+
+  merged <- merge_vpcs(vpc_dir)
+  expect_equal(nrow(merged$features), length(sample_las_files()))
+
+  # a VPC object (alone or mixed with paths)
+  vpc_obj <- yyjsonr::read_json_file(vpc_file1)
+  expect_equal(nrow(merge_vpcs(vpc_obj)$features), 3)
+  expect_equal(nrow(merge_vpcs(list(vpc_obj, vpc_file2))$features), length(sample_las_files()))
+})
+
+test_that("merge_vpcs() errors on empty directories and non-VPC files", {
+  empty_dir <- tempfile("empty_")
+  dir.create(empty_dir)
+  expect_error(merge_vpcs(empty_dir), "No VPC files found")
+  expect_error(merge_vpcs(sample_las_files()[1]), "Not a VPC file")
+  expect_error(merge_vpcs(file.path(empty_dir, "missing.vpc")), "not found")
+})
+
+test_that("merge_vpcs() writes to out_file and respects overwrite", {
+  vpc_file <- tempfile(fileext = ".vpc")
+  invisible(lasR::exec(lasR::write_vpc(vpc_file, absolute_path = TRUE), on = sample_las_files()[1:2]))
+  out_file <- tempfile(fileext = ".vpc")
+
+  suppressMessages(merge_vpcs(vpc_file, out_file = out_file))
+  expect_equal(nrow(yyjsonr::read_json_file(out_file)$features), 2)
+  expect_error(merge_vpcs(vpc_file, out_file = out_file), "exists")
+  expect_no_error(suppressMessages(merge_vpcs(vpc_file, out_file = out_file, overwrite = TRUE)))
+})
+
+test_that("merging VPCs with different feature columns works (regression: rbind failed)", {
+  vpc_file1 <- tempfile(fileext = ".vpc")
+  vpc_file2 <- tempfile(fileext = ".vpc")
+  invisible(lasR::exec(lasR::write_vpc(vpc_file1, absolute_path = TRUE), on = sample_las_files()[1:2]))
+  invisible(lasR::exec(lasR::write_vpc(vpc_file2, absolute_path = TRUE), on = sample_las_files()[2:4]))
+  vpc1 <- yyjsonr::read_json_file(vpc_file1)
+  vpc2 <- yyjsonr::read_json_file(vpc_file2)
+  vpc2$features$extra_column <- "x"
+
+  for (merged in list(merge_vpcs(list(vpc1, vpc2)), resolve_vpc(list(vpc1, vpc2)))) {
+    expect_equal(nrow(merged$features), 4)
+    expect_true("extra_column" %in% names(merged$features))
+  }
+})

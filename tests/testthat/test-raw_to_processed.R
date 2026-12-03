@@ -117,6 +117,10 @@ test_that("raw_to_processed() succeeds deterministically with density-dependent 
   merged <- suppressMessages(merge_vpcs(file.path(out_dir, "metadata", vpc_files)))
   expect_equal(nrow(merged$features), length(sample_las_files()))
   expect_true(all(vapply(merged$features$properties, function(p) !is.null(p$`pc:density`), logical(1))))
+
+  # ... also when pointing to the metadata directory
+  merged_dir <- suppressMessages(merge_vpcs(file.path(out_dir, "metadata")))
+  expect_equal(merged_dir$features, merged$features)
 })
 
 test_that("raw_to_processed() keeps UserData during ground classification (regression: was reset to 0)", {

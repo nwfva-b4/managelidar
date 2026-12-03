@@ -4,36 +4,50 @@
 \alias{merge_vpcs}
 \title{Merge multiple Virtual Point Cloud (VPC) files}
 \usage{
-merge_vpcs(vpc_files, out_file = NULL, overwrite = FALSE)
+merge_vpcs(path, out_file = NULL, overwrite = FALSE)
 }
 \arguments{
-\item{vpc_files}{Character. Paths to one or more \code{.vpc} files.}
+\item{path}{Character vector of \code{.vpc} files and/or directories containing
+\code{.vpc} files (non-recursive), or a list that may also contain VPC objects
+already loaded in R.}
 
-\item{out_file}{Optional. Path to write the merged \code{.vpc} file. If \code{NULL},
-a temporary file is created.}
+\item{out_file}{Optional. Path to write the merged \code{.vpc} file. If \code{NULL}
+(default), nothing is written.}
 
 \item{overwrite}{Logical. If \code{TRUE}, overwrite the output file if it exists.}
 }
 \value{
-A list representing the merged VPC (STAC FeatureCollection).
-Invisibly returns the merged VPC. If \code{out_file} is provided, the file
-is written as a valid \code{.vpc} JSON.
+Invisibly, a list representing the merged VPC (STAC
+FeatureCollection). If \code{out_file} is provided, the merged VPC is also
+written there as \code{.vpc} JSON.
 }
 \description{
 \code{merge_vpcs()} reads one or more \code{.vpc} files, merges their features,
 and removes duplicate tiles (based on storage location). Optionally, the merged
 VPC can be written to a file.
 }
+\details{
+Unlike other functions of the package, \code{merge_vpcs()} only works on existing
+VPCs: directories are searched for \code{.vpc} files (not LAS/LAZ/COPC files), and
+the features are kept as they are, so additional metadata (e.g. written by
+\code{\link[=raw_to_processed]{raw_to_processed()}}) is preserved.
+}
 \examples{
 folder <- system.file("extdata", package = "managelidar")
 las_files <- list.files(folder, full.names = TRUE, pattern = "[.]laz$")
 
 # create two separate VPC files to merge
-vpc_file1 <- tempfile(fileext = ".vpc")
-vpc_file2 <- tempfile(fileext = ".vpc")
+vpc_dir <- tempfile()
+dir.create(vpc_dir)
+vpc_file1 <- file.path(vpc_dir, "a.vpc")
+vpc_file2 <- file.path(vpc_dir, "b.vpc")
 invisible(lasR::exec(lasR::write_vpc(vpc_file1, absolute_path = TRUE), on = las_files[1:2]))
 invisible(lasR::exec(lasR::write_vpc(vpc_file2, absolute_path = TRUE), on = las_files[3:5]))
 
+# merge files ...
 merged <- merge_vpcs(c(vpc_file1, vpc_file2))
+
+# ... or all VPCs in a directory
+merged <- merge_vpcs(vpc_dir)
 
 }

@@ -41,9 +41,7 @@ summaries and \verb{outlines/<id>.geojson} files, which
 already contains densities, statistics and the overview asset. Merge these
 into a collection VPC with \code{\link{merge_vpcs}}:
 
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{vpc_files <- list.files("processed/metadata", pattern = "[.]vpc$",
-                        full.names = TRUE, recursive = TRUE)
-merge_vpcs(vpc_files, out_file = "processed/collection.vpc")
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{merge_vpcs("processed/metadata", out_file = "processed/collection.vpc")
 }\if{html}{\out{</div>}}
 
 The function still works with JSON summaries created by
@@ -76,10 +74,7 @@ on the bounding box area reported in the summary.
 folder <- system.file("extdata", package = "managelidar")
 out_dir <- tempfile("processed_")
 raw_to_processed(folder, out_dir = out_dir, region = "ni")
-vpc_files <- list.files(file.path(out_dir, "metadata"),
-  pattern = "[.]vpc$", full.names = TRUE
-)
-merge_vpcs(vpc_files)
+merge_vpcs(file.path(out_dir, "metadata"))
 }
 }
 \seealso{

@@ -9,9 +9,7 @@
 #' into a collection VPC with \code{\link{merge_vpcs}}:
 #'
 #' ```r
-#' vpc_files <- list.files("processed/metadata", pattern = "[.]vpc$",
-#'                         full.names = TRUE, recursive = TRUE)
-#' merge_vpcs(vpc_files, out_file = "processed/collection.vpc")
+#' merge_vpcs("processed/metadata", out_file = "processed/collection.vpc")
 #' ```
 #'
 #' The function still works with JSON summaries created by
@@ -63,10 +61,7 @@
 #' folder <- system.file("extdata", package = "managelidar")
 #' out_dir <- tempfile("processed_")
 #' raw_to_processed(folder, out_dir = out_dir, region = "ni")
-#' vpc_files <- list.files(file.path(out_dir, "metadata"),
-#'   pattern = "[.]vpc$", full.names = TRUE
-#' )
-#' merge_vpcs(vpc_files)
+#' merge_vpcs(file.path(out_dir, "metadata"))
 #' }
 create_vpc_enriched <- function(path, outlines = NULL, metadata = NULL, out_file = NULL, verbose = TRUE) {
   cli::cli_warn(
