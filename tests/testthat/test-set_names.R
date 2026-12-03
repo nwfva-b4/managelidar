@@ -32,3 +32,42 @@ test_that("set_names() dry run works with the NWFVA standard", {
 
   expect_setequal(basename(result$to), basename(expected$name_should))
 })
+
+# copies `files` into a fresh directory under the given names
+copy_as <- function(files, names) {
+  dir <- tempfile("set_names_")
+  dir.create(dir)
+  file.copy(files, file.path(dir, names))
+  dir
+}
+
+test_that("set_names() renames files to the expected names", {
+  f <- sample_las_files()[1]
+  expected <- check_names(f, region = "ni")$name_should
+  dir <- copy_as(f, "wrong_name.laz")
+
+  suppressMessages(set_names(dir, region = "ni"))
+
+  expect_equal(list.files(dir, pattern = "\\.laz$"), expected)
+})
+
+test_that("set_names() aborts without renaming if two files map to the same name", {
+  # two copies of the same tile resolve to the same expected name
+  f <- sample_las_files()[1]
+  dir <- copy_as(c(f, f), c("copy_a.laz", "copy_b.laz"))
+
+  expect_error(suppressMessages(set_names(dir, region = "ni")), "same name")
+  # also detected in a dry run
+  expect_error(suppressMessages(set_names(dir, region = "ni", dry_run = TRUE)), "same name")
+  expect_setequal(list.files(dir, pattern = "\\.laz$"), c("copy_a.laz", "copy_b.laz"))
+})
+
+test_that("set_names() aborts without renaming if the target file already exists", {
+  # a correctly named file plus a wrongly named copy of it
+  f <- sample_las_files()[1]
+  expected <- check_names(f, region = "ni")$name_should
+  dir <- copy_as(c(f, f), c(expected, "copy.laz"))
+
+  expect_error(suppressMessages(set_names(dir, region = "ni")), "already exist")
+  expect_setequal(list.files(dir, pattern = "\\.laz$"), c(expected, "copy.laz"))
+})

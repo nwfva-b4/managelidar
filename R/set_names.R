@@ -11,6 +11,12 @@
 #'
 #' @return Invisibly returns a `data.frame` with columns `from` and `to` showing original and new filenames.
 #'
+#' @details
+#' To prevent data loss, `set_names()` aborts without renaming any file
+#' (also in a dry run) if two files would get the same name (e.g. two
+#' acquisitions of the same tile in the same reference year), or if a target
+#' file already exists.
+#'
 #' @examples
 #' f <- system.file("extdata", package = "managelidar")
 #' set_names(f, verbose = TRUE, dry_run = TRUE)
@@ -34,6 +40,9 @@ set_names <- function(path, standard = c("adv", "nwfva"), region = NULL, from_cs
     product = product, copc = copc, campaign = campaign, platform = platform,
     full.names = TRUE
   )
+  if (is.null(df)) {
+    return(invisible(NULL))
+  }
   df <- subset(df, correct == FALSE)
 
   # rename columns for clarity
@@ -59,6 +68,33 @@ set_names <- function(path, standard = c("adv", "nwfva"), region = NULL, from_cs
   }
 
   # ------------------------------------------------------------------
+  # Check for name conflicts (would overwrite and lose data)
+  # ------------------------------------------------------------------
+  # e.g. two acquisitions of the same tile in the same reference year
+  # resolve to the same name. Checked before renaming anything (also for
+  # dry runs), so either all files are renamed or none.
+  norm <- function(p) as.character(fs::path_norm(fs::path_abs(p)))
+  to_norm <- norm(df$to)
+
+  duplicated_to <- unique(to_norm[duplicated(to_norm)])
+  if (length(duplicated_to) > 0) {
+    cli::cli_abort(c(
+      "Multiple files would be renamed to the same name. No files were renamed.",
+      stats::setNames(basename(duplicated_to), rep("x", length(duplicated_to)))
+    ))
+  }
+
+  # a target may exist only if it is itself one of the files being renamed
+  # (renaming chains are handled safely by the two-step rename below)
+  existing_to <- to_norm[fs::file_exists(to_norm) & !to_norm %in% norm(df$from)]
+  if (length(existing_to) > 0) {
+    cli::cli_abort(c(
+      "Target file(s) already exist. No files were renamed.",
+      stats::setNames(basename(existing_to), rep("x", length(existing_to)))
+    ))
+  }
+
+  # ------------------------------------------------------------------
   # Dry run check
   # ------------------------------------------------------------------
   if (dry_run) {
@@ -69,7 +105,17 @@ set_names <- function(path, standard = c("adv", "nwfva"), region = NULL, from_cs
   # ------------------------------------------------------------------
   # Perform actual renaming
   # ------------------------------------------------------------------
-  success <- file.rename(from = df$from, to = df$to)
+  # two steps (from -> temporary -> to), so a target that is itself renamed
+  # (e.g. A -> B and B -> C) is moved out of the way before it is reused
+  tmp <- paste0(df$from, ".renaming")
+  moved <- file.rename(from = df$from, to = tmp)
+  success <- moved
+  success[moved] <- file.rename(from = tmp[moved], to = df$to[moved])
+  # restore files whose second step failed
+  failed_second <- moved & !success
+  if (any(failed_second)) {
+    file.rename(from = tmp[failed_second], to = df$from[failed_second])
+  }
   if (!all(success)) {
     cli::cli_warn("Some files could not be renamed. Check permissions or file paths.")
   }

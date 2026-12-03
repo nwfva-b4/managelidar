@@ -60,6 +60,12 @@ Invisibly returns a \code{data.frame} with columns \code{from} and \code{to} sho
 or the NWFVA naming standard. See \code{\link[=check_names]{check_names()}} for the exact filename
 schemas.
 }
+\details{
+To prevent data loss, \code{set_names()} aborts without renaming any file
+(also in a dry run) if two files would get the same name (e.g. two
+acquisitions of the same tile in the same reference year), or if a target
+file already exists.
+}
 \examples{
 f <- system.file("extdata", package = "managelidar")
 set_names(f, verbose = TRUE, dry_run = TRUE)
