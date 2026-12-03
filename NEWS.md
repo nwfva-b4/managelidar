@@ -1,3 +1,37 @@
+# managelidar 0.2.0
+
+## raw_to_processed()
+
+* Requires lasR >= 0.22.0; density and pulse density come from
+  `lasR::summarise()`, summary JSONs keep decimals.
+* VPCs follow the STAC pointcloud extension (`pc:density`,
+  `pc:statistics` with `average`/`stddev`) and contain the corrected
+  acquisition date (median GPS time).
+* Filenames use the reference year (Nov/Dec → following year) consistently.
+* UTM zone is derived from the CRS (also zone-prefixed eastings, e.g.
+  EPSG:4647); region detection uses bundled state boundaries (offline).
+* Ground classification no longer overwrites `UserData`.
+* lasR uses half of the cores per file when processing sequentially.
+
+## Deprecations
+
+* `create_vpc_enriched()` is deprecated; use `merge_vpcs()` on the VPCs
+  written by `raw_to_processed()`.
+
+## Other fixes
+
+* `get_temporal_extent()`: CSV dates are matched with a 10 m tile tolerance
+  and no files are dropped.
+* `filter_temporal()`/`is_multitemporal()` warn about dates caused by wrong
+  GPS time encoding (2011-09-14 to 2011-09-21).
+* `set_names()` refuses duplicate or existing target names.
+* `is_classified()` handles empty sample circles; COPC sample-based
+  `get_summary()` returns `NA` density.
+* Relative hrefs in VPC files are resolved; processing logs with differing
+  columns can be combined.
+* `write_gpkg()` keeps files whose metrics fail (with `NA` metrics).
+* New `stac_browse_stop()` stops the local server started by `stac_browse()`.
+
 # managelidar 0.1.8
 
 ## NWFVA naming convention
